@@ -1,0 +1,121 @@
+# ==============================================================================
+# .gitignore — E-Learning Course and Learning Management System (LMS)
+# Stack: Python, Django, MySQL, Pandas, NumPy, OpenPyXL
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Virtual Environments
+# ------------------------------------------------------------------------------
+venv/
+.venv/
+env/
+ENV/
+venv.bak/
+env.bak/
+
+# ------------------------------------------------------------------------------
+# Python Bytecode, Compiled Files & Caches
+# ------------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.Python
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Testing, Linting & Coverage Artifacts
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# ------------------------------------------------------------------------------
+# Environment Variables & Secrets
+# ------------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+local_settings.py
+secrets/
+
+# ------------------------------------------------------------------------------
+# Django Collected Static Files & Logs
+# ------------------------------------------------------------------------------
+staticfiles/
+static_root/
+logs/
+*.log
+npm-debug.log*
+
+# ------------------------------------------------------------------------------
+# Private Uploaded Files & Temporary Spreadsheets/Files
+# ------------------------------------------------------------------------------
+media/
+private_media/
+uploads/
+tmp/
+temp/
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# Microsoft Office temporary lock files
+~$*.xlsx
+~$*.xls
+~$*.xlsm
+~$*.docx
+~$*.pptx
+
+# ------------------------------------------------------------------------------
+# Sensitive Database Exports, Dumps & Local DB Files
+# (Intentional schema/query scripts placed in sql/ remain tracked.)
+# ------------------------------------------------------------------------------
+*.sqlite3
+*.sqlite3-journal
+*.db
+*.dump
+*.bak
+*.sql.gz
+*.sql.zip
+*.sql.bz2
+backups/
+db_exports/
+exports/
+*_backup.sql
+*_dump.sql
+*_export.sql
+
+# ------------------------------------------------------------------------------
+# IDEs & Code Editors
+# ------------------------------------------------------------------------------
+.idea/
+.vscode/
+# Uncomment below only if project-specific shared VS Code settings are needed:
+# !.vscode/settings.json
+# !.vscode/extensions.json
+# !.vscode/launch.json
+*.sublime-project
+*.sublime-workspace
+
+# ------------------------------------------------------------------------------
+# Operating System Files
+# ------------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+desktop.ini
