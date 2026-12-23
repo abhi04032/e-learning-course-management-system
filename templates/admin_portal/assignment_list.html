@@ -1,0 +1,45 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Assignment Oversight — Admin Console — Lumina LMS{% endblock %}
+{% block page_heading %}Assignments{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-gutter-lg lumina-page-enter">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 animate-enter delay-1">
+    <div>
+      <h2 class="font-display text-headline-lg text-primary-navy">Platform Assignments</h2>
+      <p class="font-body text-body-md text-light-on-surface-muted">Track submission volume and pending grading across all courses.</p>
+    </div>
+    <form method="get" class="flex gap-2">
+      <input type="search" name="q" value="{{ search_query }}" placeholder="Search assignments..." class="lumina-input w-64">
+      <button type="submit" class="lumina-btn-primary px-4 text-label-md">Search</button>
+    </form>
+  </div>
+
+  {% if page_obj.object_list %}
+    <div class="lumina-card overflow-hidden animate-enter delay-2">
+      <div class="overflow-x-auto">
+        <table class="lumina-table">
+          <thead><tr><th>Assignment</th><th>Course</th><th>Submissions</th><th>Pending</th><th>Graded</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for a in page_obj.object_list %}
+              <tr class="instructor-row-hover">
+                <td class="font-label text-label-md text-primary-navy">{{ a.title }}</td>
+                <td class="font-mono text-mono-sm text-light-on-surface-muted">{{ a.course.course_code }}</td>
+                <td class="font-mono text-mono-sm tabular-nums">{{ a.submission_count }}</td>
+                <td class="font-mono text-mono-sm tabular-nums">{{ a.pending_count }}</td>
+                <td class="font-mono text-mono-sm tabular-nums">{{ a.graded_count }}</td>
+                <td>{% if a.is_published %}<span class="lumina-badge bg-light-success-container text-light-on-success-container">Published</span>{% else %}<span class="lumina-badge bg-light-warning-container text-light-on-warning-container">Draft</span>{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% include 'partials/_pagination.html' with page_obj=page_obj query_string=query_string %}
+  {% else %}
+    {% url 'admin_portal:assignment_list' as a_url %}
+    {% include 'partials/_empty_state.html' with icon='assignment' title='No Assignments Yet' message='Assignments created by instructors will appear here.' cta_url=a_url cta_label='Refresh' %}
+  {% endif %}
+</div>
+{% endblock %}

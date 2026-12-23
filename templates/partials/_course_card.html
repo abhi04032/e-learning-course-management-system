@@ -1,0 +1,44 @@
+{% load static %}
+<article class="lumina-card lumina-card-interactive overflow-hidden flex flex-col">
+  <div class="relative h-44 bg-primary-navy overflow-hidden">
+    {% if course.thumbnail_path %}
+      <img src="{{ course.thumbnail_path }}" alt="{{ course.title }}" class="w-full h-full object-cover">
+    {% elif fallback_image %}
+      <img src="{% static fallback_image %}" alt="{{ course.title }}" class="w-full h-full object-cover">
+    {% else %}
+      <img src="{% static 'images/stitch/lumina_02_dc88c4577b38.png' %}" alt="{{ course.title }}" class="w-full h-full object-cover">
+    {% endif %}
+    <span class="absolute top-3 left-3 lumina-badge bg-light-surface-card/95 text-light-on-primary-container">{{ course.category.name }}</span>
+    {% if show_level_badge %}
+      {% if course.level == 'BEGINNER' %}
+        <span class="absolute top-3 right-3 lumina-badge bg-light-success-container text-light-on-success-container">{{ course.get_level_display }}</span>
+      {% elif course.level == 'ADVANCED' %}
+        <span class="absolute top-3 right-3 lumina-badge bg-light-warning-container text-light-on-warning-container">{{ course.get_level_display }}</span>
+      {% else %}
+        <span class="absolute top-3 right-3 lumina-badge bg-light-primary-container text-light-on-primary-container">{{ course.get_level_display }}</span>
+      {% endif %}
+    {% endif %}
+  </div>
+  <div class="p-gutter-lg flex-1 flex flex-col gap-2">
+    <p class="font-mono text-mono-sm text-primary-deep">{{ course.course_code }}</p>
+    <h3 class="font-headline text-title-md text-primary-navy">{{ course.title }}</h3>
+    <p class="font-body text-body-sm text-light-on-surface-muted">
+      {{ course.instructor.get_full_name|default:course.instructor.username }}
+    </p>
+    <div class="flex items-center flex-wrap gap-4 pt-2 text-light-on-surface-muted mt-auto">
+      <span class="inline-flex items-center gap-1 font-mono text-mono-sm tabular-nums">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
+        {{ course.duration_hours }}h
+      </span>
+      <span class="inline-flex items-center gap-1 font-mono text-mono-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+        {{ course.get_level_display }}
+      </span>
+    </div>
+  </div>
+  <footer class="px-gutter-lg pb-gutter-lg">
+    <a href="{% url 'courses:detail' course.slug %}" class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-md bg-light-primary-action text-white font-label text-label-lg hover:bg-primary-navy transition-colors">
+      View Details
+    </a>
+  </footer>
+</article>

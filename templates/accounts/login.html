@@ -1,0 +1,71 @@
+{% extends 'accounts/auth_base.html' %}
+
+{% block title %}Sign In — Lumina LMS{% endblock %}
+{% block auth_hero_title %}Welcome back to your workspace.{% endblock %}
+{% block auth_hero_subtitle %}Sign in with your email address to jump straight to your Student, Instructor, or Admin portal.{% endblock %}
+
+{% block auth_tabs %}
+  {% with auth_tab='login' %}{{ block.super }}{% endwith %}
+{% endblock %}
+
+{% block auth_content %}
+<div class="mb-6">
+  <h2 class="font-headline text-headline-md text-primary-navy">Sign in to Lumina</h2>
+  <p class="font-body text-body-sm text-light-on-surface-muted mt-1">Enter your registered email and password.</p>
+</div>
+
+{% if form.non_field_errors %}
+<div class="mb-5 p-3.5 rounded-md bg-light-error-container border border-red-200 text-light-on-error-container text-body-sm flex items-start gap-2.5 animate-enter" role="alert">
+  <span class="material-symbols-outlined text-[18px] text-light-error shrink-0 mt-0.5" aria-hidden="true">error</span>
+  <div>{{ form.non_field_errors.0 }}</div>
+</div>
+{% endif %}
+
+<form method="post" action="{% url 'accounts:login' %}" class="flex flex-col gap-4" data-loading-form novalidate>
+  {% csrf_token %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+  <div class="lumina-field-group flex flex-col gap-1.5">
+    <label for="{{ form.username.id_for_label }}" class="font-label text-label-md text-primary-navy">{{ form.username.label }}</label>
+    <div class="relative">
+      <span class="lumina-field-icon material-symbols-outlined text-[18px] text-light-on-surface-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">mail</span>
+      {{ form.username }}
+    </div>
+    {% if form.username.errors %}
+      <p class="text-body-sm text-light-error">{{ form.username.errors.0 }}</p>
+    {% endif %}
+  </div>
+
+  <div class="lumina-field-group flex flex-col gap-1.5">
+    <div class="flex items-center justify-between">
+      <label for="{{ form.password.id_for_label }}" class="font-label text-label-md text-primary-navy">{{ form.password.label }}</label>
+      <a href="{% url 'accounts:forgot_password' %}" class="font-label text-label-sm text-primary-deep hover:text-primary-navy transition-colors">Forgot password?</a>
+    </div>
+    <div class="relative">
+      <span class="lumina-field-icon material-symbols-outlined text-[18px] text-light-on-surface-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">lock</span>
+      {{ form.password }}
+      <button type="button" data-pw-toggle="{{ form.password.id_for_label }}" class="lumina-pw-toggle absolute right-3 top-1/2 -translate-y-1/2 text-light-on-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-blue rounded" aria-label="Show password" aria-pressed="false">
+        <span class="material-symbols-outlined text-[19px]" aria-hidden="true">visibility</span>
+      </button>
+    </div>
+    {% if form.password.errors %}
+      <p class="text-body-sm text-light-error">{{ form.password.errors.0 }}</p>
+    {% endif %}
+  </div>
+
+  <label class="inline-flex items-center gap-2.5 cursor-pointer select-none pt-1">
+    {{ form.remember_me }}
+    <span class="font-body text-body-sm text-light-on-surface-muted">{{ form.remember_me.label }}</span>
+  </label>
+
+  <button type="submit" data-loading-text="Signing in..." class="lumina-btn-primary w-full py-3 text-label-lg mt-1">
+    <span class="material-symbols-outlined text-[19px]" aria-hidden="true">login</span>
+    <span>Sign In</span>
+  </button>
+</form>
+
+<p class="text-center font-body text-body-sm text-light-on-surface-muted mt-6 pt-5 border-t border-light-outline">
+  New to Lumina LMS?
+  <a href="{% url 'accounts:register' %}" class="font-label text-primary-deep hover:text-primary-navy transition-colors">Create a student account</a>
+</p>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}{{ assignment.title }} — Lumina LMS{% endblock %}
+{% block page_heading %}Assignment Details{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-gutter-lg lumina-page-enter">
+  <!-- Hero Header -->
+  <section class="auth-hero-mesh relative overflow-hidden rounded-lg p-gutter-xl text-white shadow-md animate-enter delay-1">
+    <div class="hero-ambient absolute -top-16 -right-12 w-72 h-72 rounded-full bg-accent-teal/25 blur-3xl pointer-events-none" aria-hidden="true"></div>
+    <div class="relative z-10 flex flex-col gap-3 max-w-3xl">
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="{% url 'assessments:assignment_list' %}" class="inline-flex items-center gap-1 font-label text-label-sm text-white/80 hover:text-white">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+          <span>Assignments</span>
+        </a>
+        <span class="text-white/40">/</span>
+        <span class="lumina-badge bg-white/15 text-white font-mono">{{ assignment.course.course_code }}</span>
+        {% if submission %}
+          {% if submission.status == 'GRADED' %}
+            <span class="lumina-badge bg-teal-deep text-white">Graded</span>
+          {% else %}
+            <span class="lumina-badge bg-white/20 text-white">{{ submission.get_status_display }}</span>
+          {% endif %}
+          {% if submission.is_late %}<span class="lumina-badge bg-amber-500/90 text-white">Late</span>{% endif %}
+        {% elif is_overdue %}
+          <span class="lumina-badge bg-red-600/90 text-white">Overdue</span>
+        {% else %}
+          <span class="lumina-badge bg-white/15 text-white">Pending Submission</span>
+        {% endif %}
+      </div>
+      <h2 class="font-display text-display-lg-mobile sm:text-display-lg text-white">{{ assignment.title }}</h2>
+      <p class="font-body text-body-md text-white/80">
+        {{ assignment.course.title }}{% if assignment.due_date %} &middot; Due {{ assignment.due_date|date:"M d, Y H:i" }}{% endif %} &middot; Max {{ assignment.max_marks }} marks
+      </p>
+    </div>
+  </section>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+    <!-- Instructions & Submission -->
+    <section class="lg:col-span-8 flex flex-col gap-gutter-lg animate-enter delay-2">
+      <div class="lumina-card p-gutter-xl flex flex-col gap-3">
+        <h3 class="font-headline text-headline-sm text-primary-navy">Instructions</h3>
+        <div class="font-body text-body-md text-light-on-surface leading-relaxed whitespace-pre-line">{{ assignment.instructions }}</div>
+      </div>
+
+      {% if submission %}
+        <div class="lumina-card p-gutter-xl flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-light-outline">
+            <h3 class="font-headline text-headline-sm text-primary-navy">Your Submission</h3>
+            <span class="font-mono text-mono-sm text-light-on-surface-muted">Submitted {{ submission.submitted_at|date:"M d, Y H:i" }}</span>
+          </div>
+
+          {% if submission.submission_text %}
+            <div class="p-4 rounded-md bg-light-surface border border-light-outline font-body text-body-md text-light-on-surface whitespace-pre-line">{{ submission.submission_text }}</div>
+          {% endif %}
+          {% if submission.file_path %}
+            <div class="p-3.5 rounded-md bg-light-surface border border-light-outline flex items-center gap-2.5 text-body-sm">
+              <span class="material-symbols-outlined text-[18px] text-primary-deep" aria-hidden="true">link</span>
+              <span class="font-mono text-mono-sm text-primary-navy truncate">{{ submission.file_path }}</span>
+            </div>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="lumina-card p-gutter-xl {% if form.errors %}lumina-error-shake{% endif %}">
+          <h3 class="font-headline text-headline-sm text-primary-navy mb-4">Submit Your Work</h3>
+
+          {% if form.non_field_errors %}
+            <div class="mb-4 p-3 rounded-md bg-light-error-container text-light-on-error-container text-body-sm" role="alert">
+              {{ form.non_field_errors.0 }}
+            </div>
+          {% endif %}
+
+          <form method="post" action="{% url 'assessments:assignment_submit' assignment.pk %}" class="flex flex-col gap-4" data-loading-form novalidate>
+            {% csrf_token %}
+            <div class="flex flex-col gap-1.5">
+              <label for="{{ form.submission_text.id_for_label }}" class="font-label text-label-md text-primary-navy">{{ form.submission_text.label }}</label>
+              {{ form.submission_text }}
+              {% if form.submission_text.errors %}<p class="text-body-sm text-light-error">{{ form.submission_text.errors.0 }}</p>{% endif %}
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="{{ form.file_path.id_for_label }}" class="font-label text-label-md text-primary-navy">{{ form.file_path.label }}</label>
+              {{ form.file_path }}
+              {% if form.file_path.errors %}<p class="text-body-sm text-light-error">{{ form.file_path.errors.0 }}</p>{% endif %}
+            </div>
+            <button type="submit" data-loading-text="Submitting..." class="lumina-btn-primary w-fit px-6 py-3 text-label-lg">
+              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">upload</span>
+              <span>Submit Assignment</span>
+            </button>
+          </form>
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- Status, Grade & Feedback Sidebar -->
+    <aside class="lg:col-span-4 lumina-card p-gutter-lg flex flex-col gap-4 animate-enter delay-3">
+      <h3 class="font-headline text-title-md text-primary-navy">Grading &amp; Feedback</h3>
+      {% if submission and submission.status == 'GRADED' %}
+        <div class="result-score-badge p-4 rounded-md bg-light-success-container text-light-on-success-container text-center">
+          <p class="font-display text-headline-lg tabular-nums">{{ submission.marks_obtained }} / {{ assignment.max_marks }}</p>
+          <p class="font-label text-label-sm mt-1">Graded {% if submission.graded_at %}{{ submission.graded_at|date:"M d, Y" }}{% endif %}</p>
+        </div>
+        {% if submission.feedback %}
+          <div class="p-3.5 rounded-md bg-light-surface border border-light-outline">
+            <p class="font-label text-label-sm text-primary-navy mb-1">Instructor Feedback</p>
+            <p class="font-body text-body-sm text-light-on-surface-muted whitespace-pre-line">{{ submission.feedback }}</p>
+          </div>
+        {% endif %}
+      {% elif submission %}
+        <div class="p-4 rounded-md bg-light-primary-container text-light-on-primary-container text-body-sm">
+          Your submission has been received and is awaiting instructor review.
+        </div>
+      {% else %}
+        <div class="p-4 rounded-md bg-light-surface border border-light-outline text-body-sm text-light-on-surface-muted">
+          No submission recorded yet. Once submitted and graded, your marks and feedback will appear here.
+        </div>
+      {% endif %}
+
+      <a href="{% url 'enrollments:lesson_player' assignment.course.slug %}" class="lumina-btn-secondary w-full py-2.5 text-label-md">Back to Course</a>
+    </aside>
+  </div>
+</div>
+{% endblock %}

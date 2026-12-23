@@ -1,0 +1,39 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}{% if is_edit %}Edit Question{% else %}Add MCQ Question{% endif %} — {{ quiz.title }} — Lumina LMS{% endblock %}
+{% block page_heading %}{% if is_edit %}Edit Question{% else %}Add MCQ Question{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto flex flex-col gap-gutter-lg lumina-page-enter">
+  <a href="{% url 'instructor:quiz_detail' quiz.pk %}" class="inline-flex items-center gap-1 text-body-sm text-light-on-surface-muted hover:text-primary-deep">
+    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span> Back to {{ quiz.title }}
+  </a>
+
+  <section class="lumina-card p-gutter-xl {% if form.errors %}lumina-error-shake{% endif %} animate-enter delay-1">
+    <h2 class="font-display text-headline-md text-primary-navy mb-1">{% if is_edit %}Update Single-Choice MCQ{% else %}Add Single-Choice MCQ{% endif %}</h2>
+    <p class="font-body text-body-sm text-light-on-surface-muted mb-6">Provide 2–4 options and select exactly one correct answer. Correct answers stay hidden from students until after submission.</p>
+
+    {% if form.non_field_errors %}
+      <div class="mb-4 p-3 rounded-md bg-light-error-container text-light-on-error-container text-body-sm" role="alert">{{ form.non_field_errors.0 }}</div>
+    {% endif %}
+
+    <form method="post" class="flex flex-col gap-4" data-loading-form novalidate>
+      {% csrf_token %}
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {% for field in form %}
+          <div class="flex flex-col gap-1.5 {% if field.name == 'question_text' or field.name == 'correct_option' %}sm:col-span-2{% endif %}">
+            <label for="{{ field.id_for_label }}" class="font-label text-label-md text-primary-navy">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<p class="text-body-sm text-light-error">{{ field.errors.0 }}</p>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="flex flex-wrap gap-3 pt-4 border-t border-light-outline">
+        <button type="submit" data-loading-text="Saving question..." class="lumina-btn-primary px-6 py-2.5 text-label-lg">Save Question</button>
+        <a href="{% url 'instructor:quiz_detail' quiz.pk %}" class="lumina-btn-secondary px-5 py-2.5 text-label-md">Cancel</a>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base_public.html' %}
+
+{% block title %}404 Not Found — Lumina LMS{% endblock %}
+
+{% block content %}
+<section class="max-w-[1440px] mx-auto px-4 sm:px-gutter-lg py-20 flex items-center justify-center">
+  <div class="lumina-card max-w-lg w-full p-gutter-xl text-center flex flex-col items-center gap-4 animate-enter">
+    <span class="w-14 h-14 rounded-full bg-light-primary-container text-primary-deep flex items-center justify-center">
+      <span class="material-symbols-outlined text-[28px]" aria-hidden="true">search_off</span>
+    </span>
+    <span class="font-mono text-mono-sm text-primary-deep">ERROR 404</span>
+    <h1 class="font-display text-headline-lg text-primary-navy">Page Not Found</h1>
+    <p class="font-body text-body-md text-light-on-surface-muted">
+      The page or published course you are looking for does not exist or may have been moved.
+    </p>
+    <div class="flex flex-wrap justify-center gap-3 pt-2">
+      <a href="{% url 'core:home' %}" class="lumina-btn-primary px-5 py-2.5 text-label-md">Return Home</a>
+      <a href="{% url 'courses:catalog' %}" class="lumina-btn-secondary px-5 py-2.5 text-label-md">Explore Courses</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

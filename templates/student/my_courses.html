@@ -1,0 +1,106 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}My Courses — Lumina LMS{% endblock %}
+{% block page_heading %}My Courses{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-gutter-lg lumina-page-enter">
+  <!-- Header & Search -->
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md animate-enter delay-1">
+    <div>
+      <h2 class="font-display text-headline-lg text-primary-navy">My Enrolled Courses</h2>
+      <p class="font-body text-body-md text-light-on-surface-muted mt-1">Track your progress and jump straight back into any course.</p>
+    </div>
+
+    <form method="get" action="{% url 'enrollments:my_courses' %}" class="relative flex items-center w-full md:w-80">
+      {% if active_status %}<input type="hidden" name="status" value="{{ active_status }}">{% endif %}
+      <label for="my-courses-search" class="sr-only">Search enrolled courses</label>
+      <span class="material-symbols-outlined text-[18px] text-light-on-surface-muted absolute left-3.5 pointer-events-none" aria-hidden="true">search</span>
+      <input id="my-courses-search" type="search" name="q" value="{{ search_query }}" placeholder="Search my courses..." class="lumina-input pl-10 bg-light-surface-card">
+    </form>
+  </div>
+
+  <!-- Status Filter Pills -->
+  <div class="lumina-card p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md animate-enter delay-2">
+    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Enrollment status filter">
+      <a href="{% url 'enrollments:my_courses' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}"
+         class="px-3.5 py-1.5 rounded-full font-label text-label-sm transition-colors {% if not active_status %}bg-primary-navy text-white{% else %}bg-light-surface text-light-on-surface-muted hover:text-primary-navy{% endif %}">
+        All
+      </a>
+      {% for val, label in statuses %}
+        <a href="{% url 'enrollments:my_courses' %}?status={{ val }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+           class="px-3.5 py-1.5 rounded-full font-label text-label-sm transition-colors {% if active_status == val %}bg-primary-navy text-white{% else %}bg-light-surface text-light-on-surface-muted hover:text-primary-navy{% endif %}">
+          {{ label }}
+        </a>
+      {% endfor %}
+    </div>
+    <span class="font-mono text-mono-sm text-light-on-surface-muted tabular-nums">{{ total_results }} course{{ total_results|pluralize }}</span>
+  </div>
+
+  <!-- Enrolled Courses Grid -->
+  {% if page_obj.object_list %}
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-lg items-stretch animate-enter delay-3">
+      {% for enr in page_obj.object_list %}
+        <article class="lumina-card lumina-card-interactive overflow-hidden flex flex-col">
+          <div class="relative h-44 bg-primary-navy overflow-hidden">
+            {% if enr.course.thumbnail_path %}
+              <img src="{{ enr.course.thumbnail_path }}" alt="{{ enr.course.title }}" class="w-full h-full object-cover">
+            {% else %}
+              <img src="{% static enr.fallback_image %}" alt="{{ enr.course.title }}" class="w-full h-full object-cover">
+            {% endif %}
+            <span class="absolute top-3 left-3 lumina-badge bg-white/95 text-light-on-primary-container">{{ enr.course.category.name }}</span>
+            {% if enr.status == 'COMPLETED' %}
+              <span class="absolute top-3 right-3 lumina-badge bg-light-success-container text-light-on-success-container">Completed</span>
+            {% elif enr.status == 'DROPPED' %}
+              <span class="absolute top-3 right-3 lumina-badge bg-light-error-container text-light-on-error-container">Dropped</span>
+            {% else %}
+              <span class="absolute top-3 right-3 lumina-badge bg-light-primary-container text-light-on-primary-container">Active</span>
+            {% endif %}
+          </div>
+
+          <div class="p-gutter-lg flex-1 flex flex-col gap-2.5">
+            <p class="font-mono text-mono-sm text-primary-deep">{{ enr.course.course_code }}</p>
+            <h3 class="font-headline text-title-md text-primary-navy">{{ enr.course.title }}</h3>
+            <p class="font-body text-body-sm text-light-on-surface-muted">{{ enr.course.instructor.get_full_name|default:enr.course.instructor.username }}</p>
+            <p class="font-body text-body-sm text-light-on-surface-muted line-clamp-2">{{ enr.course.description|truncatechars:110 }}</p>
+
+            <div class="mt-auto pt-3 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between text-body-sm">
+                <span class="text-light-on-surface-muted">Progress</span>
+                <span class="font-mono text-mono-sm text-primary-navy tabular-nums">{{ enr.progress_percent }}%</span>
+              </div>
+              <div class="lumina-progress-track">
+                <div class="lumina-progress-fill" data-progress-width="{{ enr.progress_percent }}"></div>
+              </div>
+              <p class="font-body text-[12px] text-light-on-surface-muted pt-1">Enrolled {{ enr.enrolled_at|date:"M d, Y" }}</p>
+            </div>
+          </div>
+
+          <footer class="px-gutter-lg pb-gutter-lg">
+            {% if enr.status != 'DROPPED' %}
+              <a href="{% url 'enrollments:lesson_player' enr.course.slug %}" class="lumina-btn-primary w-full py-2.5 text-label-md">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+                <span>{% if enr.status == 'COMPLETED' %}Review Lessons{% else %}Continue Learning{% endif %}</span>
+              </a>
+            {% else %}
+              <a href="{% url 'courses:detail' enr.course.slug %}" class="lumina-btn-secondary w-full py-2.5 text-label-md">View Course Details</a>
+            {% endif %}
+          </footer>
+        </article>
+      {% endfor %}
+    </div>
+    {% include 'partials/_pagination.html' with page_obj=page_obj query_string=query_string %}
+  {% else %}
+    <div class="animate-enter delay-3">
+      {% if search_query or active_status %}
+        {% url 'enrollments:my_courses' as my_courses_url %}
+        {% include 'partials/_empty_state.html' with icon='search_off' title='No Matching Enrollments' message='No enrolled courses match your current search or status filter.' cta_url=my_courses_url cta_label='Clear Filters' %}
+      {% else %}
+        {% url 'courses:catalog' as catalog_url %}
+        {% include 'partials/_empty_state.html' with icon='menu_book' title='Start Your Learning Journey' message='You are not enrolled in any courses yet. Browse our published catalog and enroll in your first course.' cta_url=catalog_url cta_label='Browse Course Catalog' %}
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

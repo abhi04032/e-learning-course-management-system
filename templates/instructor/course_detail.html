@@ -1,0 +1,174 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}{{ course.title }} — Manage — Lumina LMS{% endblock %}
+{% block page_heading %}Manage Course{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-gutter-lg lumina-page-enter">
+  <!-- Hero Header -->
+  <section class="auth-hero-mesh relative overflow-hidden rounded-lg p-gutter-xl text-white shadow-md animate-enter delay-1">
+    <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-lg">
+      <div class="flex flex-col gap-2 max-w-3xl">
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="{% url 'instructor:course_list' %}" class="inline-flex items-center gap-1 text-label-sm text-white/80 hover:text-white">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span> My Courses
+          </a>
+          <span class="text-white/40">/</span>
+          <span class="lumina-badge bg-white/15 text-white font-mono">{{ course.course_code }}</span>
+          <span class="lumina-badge {% if course.status == 'PUBLISHED' %}bg-teal-deep{% else %}bg-amber-600/90{% endif %} text-white">{{ course.get_status_display }}</span>
+        </div>
+        <h2 class="font-display text-display-lg-mobile sm:text-display-lg text-white">{{ course.title }}</h2>
+        <p class="font-body text-body-md text-white/80">{{ course.category.name }} &middot; {{ course.get_level_display }} &middot; {{ enrollment_count }} enrolled &middot; {{ total_lessons }} lessons &middot; {{ avg_progress }}% avg progress</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="{% url 'instructor:course_edit' course.pk %}" class="px-4 py-2.5 rounded-md bg-white/15 border border-white/20 text-white font-label text-label-md hover:bg-white/25 transition-colors">Edit Details</a>
+        <form method="post" action="{% url 'instructor:course_toggle_status' course.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="lumina-btn-primary px-4 py-2.5 text-label-md">
+            {% if course.status == 'PUBLISHED' %}Move to Draft{% else %}Publish Course{% endif %}
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+    <!-- Curriculum: Modules & Lessons -->
+    <section class="lg:col-span-8 flex flex-col gap-gutter-md animate-enter delay-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="font-headline text-headline-md text-primary-navy">Curriculum</h3>
+        <a href="{% url 'instructor:module_create' course.pk %}" class="lumina-btn-primary px-4 py-2 text-label-md">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+          <span>Add Module</span>
+        </a>
+      </div>
+
+      {% for module in modules %}
+        <div class="lumina-card p-gutter-lg flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-light-outline">
+            <div>
+              <span class="font-mono text-mono-sm text-primary-deep">Module {{ module.order_index }}</span>
+              <h4 class="font-headline text-title-md text-primary-navy inline ml-2">{{ module.title }}</h4>
+              {% if not module.is_published %}<span class="lumina-badge bg-light-warning-container text-light-on-warning-container ml-2">Draft</span>{% endif %}
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <form method="post" action="{% url 'instructor:module_move' module.pk %}" class="inline">
+                {% csrf_token %}
+                <input type="hidden" name="direction" value="up">
+                <button type="submit" class="p-1.5 rounded border border-light-outline text-light-on-surface-muted hover:text-primary-navy" title="Move module up" aria-label="Move module up">
+                  <span class="material-symbols-outlined text-[18px]">arrow_upward</span>
+                </button>
+              </form>
+              <form method="post" action="{% url 'instructor:module_move' module.pk %}" class="inline">
+                {% csrf_token %}
+                <input type="hidden" name="direction" value="down">
+                <button type="submit" class="p-1.5 rounded border border-light-outline text-light-on-surface-muted hover:text-primary-navy" title="Move module down" aria-label="Move module down">
+                  <span class="material-symbols-outlined text-[18px]">arrow_downward</span>
+                </button>
+              </form>
+              <a href="{% url 'instructor:lesson_create' module.pk %}" class="lumina-btn-secondary px-3 py-1.5 text-label-sm">+ Lesson</a>
+              <a href="{% url 'instructor:module_edit' module.pk %}" class="lumina-btn-secondary px-3 py-1.5 text-label-sm">Edit</a>
+              <form method="post" action="{% url 'instructor:module_delete' module.pk %}" class="inline">
+                {% csrf_token %}
+                <button type="submit" class="px-2.5 py-1.5 rounded border border-red-200 text-light-error text-label-sm hover:bg-light-error-container">Delete</button>
+              </form>
+            </div>
+          </div>
+
+          <ul class="flex flex-col gap-2">
+            {% for lesson in module.lessons.all %}
+              <li class="p-3 rounded-md bg-light-surface border border-light-outline flex flex-wrap items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="font-mono text-mono-sm text-light-on-surface-muted">L{{ lesson.order_index }}</span>
+                  <span class="font-body text-body-sm text-primary-navy font-medium ml-1.5">{{ lesson.title }}</span>
+                  <span class="lumina-badge bg-light-primary-container text-light-on-primary-container ml-2">{{ lesson.get_lesson_type_display }}</span>
+                  {% if not lesson.is_published %}<span class="lumina-badge bg-light-warning-container text-light-on-warning-container ml-1">Draft</span>{% endif %}
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <form method="post" action="{% url 'instructor:lesson_move' lesson.pk %}" class="inline">
+                    {% csrf_token %}<input type="hidden" name="direction" value="up">
+                    <button type="submit" class="p-1 rounded border border-light-outline text-light-on-surface-muted hover:text-primary-navy" aria-label="Move lesson up"><span class="material-symbols-outlined text-[16px]">arrow_upward</span></button>
+                  </form>
+                  <form method="post" action="{% url 'instructor:lesson_move' lesson.pk %}" class="inline">
+                    {% csrf_token %}<input type="hidden" name="direction" value="down">
+                    <button type="submit" class="p-1 rounded border border-light-outline text-light-on-surface-muted hover:text-primary-navy" aria-label="Move lesson down"><span class="material-symbols-outlined text-[16px]">arrow_downward</span></button>
+                  </form>
+                  <form method="post" action="{% url 'instructor:lesson_toggle_publish' lesson.pk %}" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="px-2.5 py-1 rounded border border-light-outline text-[12px] font-label text-primary-navy hover:bg-white">{% if lesson.is_published %}Hide{% else %}Publish{% endif %}</button>
+                  </form>
+                  <a href="{% url 'instructor:lesson_edit' lesson.pk %}" class="px-2.5 py-1 rounded border border-light-outline text-[12px] font-label text-primary-deep hover:bg-white">Edit</a>
+                  <form method="post" action="{% url 'instructor:lesson_delete' lesson.pk %}" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="px-2.5 py-1 rounded border border-red-200 text-[12px] font-label text-light-error hover:bg-light-error-container">Del</button>
+                  </form>
+                </div>
+              </li>
+            {% empty %}
+              <li class="text-body-sm text-light-on-surface-muted py-2">No lessons in this module yet.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% empty %}
+        <div class="lumina-card p-gutter-xl text-center text-light-on-surface-muted">
+          <p class="font-body text-body-md">No modules yet. Add your first module to begin building the curriculum.</p>
+        </div>
+      {% endfor %}
+    </section>
+
+    <!-- Assessments & Enrolled Students Sidebar -->
+    <aside class="lg:col-span-4 flex flex-col gap-gutter-lg animate-enter delay-3">
+      <div class="lumina-card p-gutter-lg flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-headline text-title-md text-primary-navy">Quizzes</h3>
+          <a href="{% url 'instructor:quiz_create' %}?course={{ course.pk }}" class="font-label text-label-sm text-primary-deep hover:underline">+ Add Quiz</a>
+        </div>
+        <ul class="divide-y divide-light-outline">
+          {% for q in quizzes %}
+            <li class="py-2 flex items-center justify-between gap-2 text-body-sm">
+              <a href="{% url 'instructor:quiz_detail' q.pk %}" class="text-primary-navy hover:text-primary-deep font-medium truncate">{{ q.title }}</a>
+              <span class="font-mono text-[11px] text-light-on-surface-muted shrink-0">{{ q.question_count }}Q</span>
+            </li>
+          {% empty %}
+            <li class="py-2 text-body-sm text-light-on-surface-muted">No quizzes yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="lumina-card p-gutter-lg flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-headline text-title-md text-primary-navy">Assignments</h3>
+          <a href="{% url 'instructor:assignment_create' %}?course={{ course.pk }}" class="font-label text-label-sm text-primary-deep hover:underline">+ Add</a>
+        </div>
+        <ul class="divide-y divide-light-outline">
+          {% for a in assignments %}
+            <li class="py-2 flex items-center justify-between gap-2 text-body-sm">
+              <a href="{% url 'instructor:assignment_edit' a.pk %}" class="text-primary-navy hover:text-primary-deep font-medium truncate">{{ a.title }}</a>
+              <span class="font-mono text-[11px] text-light-on-surface-muted shrink-0">{{ a.submission_count }} sub</span>
+            </li>
+          {% empty %}
+            <li class="py-2 text-body-sm text-light-on-surface-muted">No assignments yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="lumina-card p-gutter-lg flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-headline text-title-md text-primary-navy">Recent Students</h3>
+          <a href="{% url 'instructor:student_list' %}?course={{ course.pk }}" class="font-label text-label-sm text-primary-deep hover:underline">View all</a>
+        </div>
+        <ul class="divide-y divide-light-outline">
+          {% for enr in enrollments %}
+            <li class="py-2 flex items-center justify-between gap-2 text-body-sm">
+              <a href="{% url 'instructor:student_detail' enr.pk %}" class="text-primary-navy hover:text-primary-deep truncate">{{ enr.student.get_full_name|default:enr.student.username }}</a>
+              <span class="font-mono text-[11px] text-teal-deep tabular-nums shrink-0">{{ enr.progress_percent|floatformat:0 }}%</span>
+            </li>
+          {% empty %}
+            <li class="py-2 text-body-sm text-light-on-surface-muted">No enrolled students yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

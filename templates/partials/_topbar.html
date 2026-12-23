@@ -1,0 +1,51 @@
+<header class="sticky top-0 z-20 bg-light-surface-card/85 backdrop-blur-md border-b border-light-outline">
+  <div class="px-4 sm:px-gutter-lg py-3 flex items-center justify-between gap-gutter-md">
+    <div class="flex items-center gap-3">
+      <button type="button" data-sidebar-open class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-md border border-light-outline text-primary-navy hover:bg-light-surface" aria-label="Open sidebar">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+      </button>
+      <h1 class="font-headline text-headline-sm text-primary-navy">{% block page_heading %}Workspace{% endblock %}</h1>
+    </div>
+
+    <div class="relative flex items-center gap-3">
+      {% if user.is_authenticated %}
+      <button type="button" data-dropdown-toggle="user-menu-dropdown" class="flex items-center gap-2.5 px-3 py-1.5 rounded-full border border-light-outline bg-light-surface-card hover:bg-light-surface transition-colors">
+        <span class="w-7 h-7 rounded-full bg-primary-navy text-white flex items-center justify-center font-label text-label-sm">
+          {{ user.first_name|default:user.username|slice:":1"|upper }}
+        </span>
+        <span class="hidden sm:inline font-label text-label-md text-primary-navy">{{ user.get_full_name|default:user.username }}</span>
+        <span class="material-symbols-outlined text-[18px] text-light-on-surface-muted" aria-hidden="true">expand_more</span>
+      </button>
+      <div id="user-menu-dropdown" data-dropdown-menu class="hidden lumina-modal-panel absolute right-0 top-12 w-52 lumina-card py-2 z-50">
+        <div class="px-4 py-2 border-b border-light-outline">
+          <p class="font-label text-label-md text-primary-navy truncate">{{ user.get_full_name|default:user.username }}</p>
+          <p class="font-body text-body-sm text-light-on-surface-muted">{{ user.get_role_display }}</p>
+        </div>
+        <a href="{% url 'accounts:profile' %}" class="flex items-center gap-2 px-4 py-2 font-body text-body-sm text-light-on-surface hover:bg-light-surface">
+          <span class="material-symbols-outlined text-[17px]" aria-hidden="true">person</span>
+          <span>My Profile</span>
+        </a>
+        <a href="{% url 'accounts:password_change' %}" class="flex items-center gap-2 px-4 py-2 font-body text-body-sm text-light-on-surface hover:bg-light-surface">
+          <span class="material-symbols-outlined text-[17px]" aria-hidden="true">lock</span>
+          <span>Security &amp; Password</span>
+        </a>
+        {% if user.is_staff %}
+        <a href="{% url 'admin:index' %}" class="flex items-center gap-2 px-4 py-2 font-body text-body-sm text-light-on-surface hover:bg-light-surface">
+          <span class="material-symbols-outlined text-[17px]" aria-hidden="true">admin_panel_settings</span>
+          <span>Django Admin</span>
+        </a>
+        {% endif %}
+        <div class="border-t border-light-outline mt-1 pt-1">
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="w-full text-left flex items-center gap-2 px-4 py-2 font-body text-body-sm text-light-error hover:bg-light-error-container transition-colors">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">logout</span>
+              <span>Logout</span>
+            </button>
+          </form>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</header>

@@ -1,0 +1,312 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Student Dashboard — Lumina LMS{% endblock %}
+{% block page_heading %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-section lumina-page-enter">
+  <!-- 1. Welcome Hero Banner (Faithful to Stitch lumina_lms_student_dashboard) -->
+  <section aria-labelledby="hero-heading" class="animate-enter delay-1 auth-hero-mesh relative overflow-hidden rounded-lg text-white p-gutter-lg sm:p-gutter-xl shadow-md">
+    <div class="hero-ambient absolute -top-20 -right-16 w-80 h-80 rounded-full bg-primary-blue/25 blur-3xl pointer-events-none" aria-hidden="true"></div>
+    <div class="hero-ambient absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-accent-teal/20 blur-3xl pointer-events-none" aria-hidden="true"></div>
+
+    <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-gutter-lg">
+      <div class="lg:col-span-7 flex flex-col items-start gap-gutter-md">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-deep text-white font-label text-label-sm">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bolt</span>
+          <span class="tabular-nums">{{ overall_progress }}% Overall Progress</span>
+        </span>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <h2 id="hero-heading" class="font-display text-display-lg-mobile sm:text-display-lg text-white text-balance">
+            Welcome back, {{ user.first_name|default:user.username }}!
+          </h2>
+          {% if continue_enrollment %}
+            <p class="font-body text-body-lg text-white/80 max-w-prose text-pretty">
+              Pick up where you left off in <strong class="text-white">{{ continue_enrollment.course.title }}</strong>{% if continue_lesson %} — {{ continue_lesson.title }}{% endif %}.
+            </p>
+          {% else %}
+            <p class="font-body text-body-lg text-white/80 max-w-prose text-pretty">
+              Explore the course catalog, enroll in your first course, and track every completed lesson right here.
+            </p>
+          {% endif %}
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          {% if continue_enrollment %}
+            <a href="{% if continue_lesson %}{% url 'enrollments:lesson_player_lesson' continue_enrollment.course.slug continue_lesson.pk %}{% else %}{% url 'enrollments:lesson_player' continue_enrollment.course.slug %}{% endif %}" class="lumina-btn-primary px-5 py-3 text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>
+              <span>Continue Learning</span>
+            </a>
+          {% else %}
+            <a href="{% url 'courses:catalog' %}" class="lumina-btn-primary px-5 py-3 text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">explore</span>
+              <span>Explore Courses</span>
+            </a>
+          {% endif %}
+          <a href="{% url 'enrollments:my_courses' %}" class="inline-flex items-center gap-2 px-4 py-3 rounded-md bg-white/10 border border-white/15 text-white font-label text-label-lg hover:bg-white/15 transition-colors">
+            <span>My Courses</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 flex justify-center lg:justify-end">
+        <div class="relative w-full max-w-[340px] rounded-lg overflow-hidden border border-white/15 shadow-lg">
+          <img src="{% static 'images/stitch/lumina_14_defd594e02bb.png' %}" alt="Abstract 3D geometric learning spheres" class="w-full h-52 sm:h-56 object-cover">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Statistics Section (4 Live Animated KPI Cards) -->
+  <section aria-labelledby="stats-heading" class="animate-enter delay-2">
+    <h2 id="stats-heading" class="sr-only">Learning Statistics</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-lg items-stretch">
+      <article class="lumina-card lumina-card-interactive p-gutter-lg flex flex-col justify-between gap-gutter-md">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <h3 class="font-label text-label-md text-light-on-surface-muted">Enrolled Courses</h3>
+          <span class="w-10 h-10 rounded-md bg-light-primary-container text-primary-deep flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+          </span>
+        </header>
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <p class="font-metric text-metric-xl text-primary-navy tabular-nums" data-counter="{{ enrolled_count }}">0</p>
+          <span class="lumina-badge bg-light-primary-container text-light-on-primary-container">Active</span>
+        </div>
+      </article>
+
+      <article class="lumina-card lumina-card-interactive p-gutter-lg flex flex-col justify-between gap-gutter-md">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <h3 class="font-label text-label-md text-light-on-surface-muted">Completed Courses</h3>
+          <span class="w-10 h-10 rounded-md bg-light-success-container text-teal-deep flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">workspace_premium</span>
+          </span>
+        </header>
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <p class="font-metric text-metric-xl text-primary-navy tabular-nums" data-counter="{{ completed_courses_count }}">0</p>
+          <span class="lumina-badge bg-light-success-container text-light-on-success-container">100%</span>
+        </div>
+      </article>
+
+      <article class="lumina-card lumina-card-interactive p-gutter-lg flex flex-col justify-between gap-gutter-md">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <h3 class="font-label text-label-md text-light-on-surface-muted">Lessons Completed</h3>
+          <span class="w-10 h-10 rounded-md bg-light-primary-container text-primary-deep flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">task_alt</span>
+          </span>
+        </header>
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <p class="font-metric text-metric-xl text-primary-navy tabular-nums" data-counter="{{ completed_lessons_count }}">0</p>
+          <span class="lumina-badge bg-light-primary-container text-light-on-primary-container">Tracked</span>
+        </div>
+      </article>
+
+      <article class="lumina-card lumina-card-interactive p-gutter-lg flex flex-col justify-between gap-gutter-md">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <h3 class="font-label text-label-md text-light-on-surface-muted">Average Quiz Score</h3>
+          <span class="w-10 h-10 rounded-md bg-light-success-container text-teal-deep flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span>
+          </span>
+        </header>
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <p class="font-metric text-metric-xl text-primary-navy tabular-nums" data-counter="{{ avg_quiz_score }}" data-counter-decimals="1" data-counter-suffix="%">0.0%</p>
+          <span class="lumina-badge bg-light-success-container text-light-on-success-container">MCQ</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 3. My Learning / Continue Learning -->
+  <section id="my-learning" aria-labelledby="my-learning-heading" class="flex flex-col gap-gutter-md" data-reveal>
+    <div class="flex flex-wrap items-end justify-between gap-gutter-sm">
+      <div>
+        <h2 id="my-learning-heading" class="font-headline text-headline-md text-primary-navy">My Learning</h2>
+        <p class="font-body text-body-md text-light-on-surface-muted">Pick up right where you left off across your enrolled courses.</p>
+      </div>
+      <a href="{% url 'enrollments:my_courses' %}" class="inline-flex items-center gap-1.5 font-label text-label-md text-primary-deep hover:text-primary-navy transition-colors">
+        <span>View all my courses</span>
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+      </a>
+    </div>
+
+    {% if active_enrollments %}
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-lg items-stretch">
+        {% for enr in active_enrollments %}
+          <article class="lumina-card lumina-card-interactive overflow-hidden flex flex-col">
+            <div class="relative h-40 bg-primary-navy overflow-hidden">
+              {% if enr.course.thumbnail_path %}
+                <img src="{{ enr.course.thumbnail_path }}" alt="{{ enr.course.title }}" class="w-full h-full object-cover">
+              {% else %}
+                <img src="{% static enr.fallback_image %}" alt="{{ enr.course.title }}" class="w-full h-full object-cover">
+              {% endif %}
+              <span class="absolute top-3 left-3 lumina-badge bg-white/95 text-light-on-primary-container">{{ enr.course.category.name }}</span>
+              {% if enr.status == 'COMPLETED' %}
+                <span class="absolute top-3 right-3 lumina-badge bg-light-success-container text-light-on-success-container">Completed</span>
+              {% else %}
+                <span class="absolute top-3 right-3 lumina-badge bg-light-primary-container text-light-on-primary-container">Active</span>
+              {% endif %}
+            </div>
+            <div class="p-gutter-lg flex-1 flex flex-col gap-3">
+              <div>
+                <p class="font-mono text-mono-sm text-primary-deep">{{ enr.course.course_code }}</p>
+                <h3 class="font-headline text-title-md text-primary-navy mt-0.5">{{ enr.course.title }}</h3>
+                <p class="font-body text-body-sm text-light-on-surface-muted">{{ enr.course.instructor.get_full_name|default:enr.course.instructor.username }}</p>
+              </div>
+              <div class="mt-auto flex flex-col gap-1.5">
+                <div class="flex items-center justify-between text-body-sm">
+                  <span class="text-light-on-surface-muted">Progress</span>
+                  <span class="font-mono text-mono-sm text-primary-navy tabular-nums">{{ enr.progress_percent }}%</span>
+                </div>
+                <div class="lumina-progress-track">
+                  <div class="lumina-progress-fill" data-progress-width="{{ enr.progress_percent }}"></div>
+                </div>
+              </div>
+            </div>
+            <footer class="px-gutter-lg pb-gutter-lg">
+              <a href="{% url 'enrollments:lesson_player' enr.course.slug %}" class="lumina-btn-primary w-full py-2.5 text-label-md">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+                <span>{% if enr.status == 'COMPLETED' %}Review Course{% else %}Continue Learning{% endif %}</span>
+              </a>
+            </footer>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      {% url 'courses:catalog' as catalog_url %}
+      {% include 'partials/_empty_state.html' with icon='school' title='No Enrolled Courses Yet' message='You have not enrolled in any courses yet. Browse the catalog to start learning and tracking your progress.' cta_url=catalog_url cta_label='Browse Course Catalog' %}
+    {% endif %}
+  </section>
+
+  <!-- 4. Recent Quiz Results & Upcoming Assignments/Quizzes -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg" data-reveal>
+    <!-- Recent Quiz Results -->
+    <div class="lg:col-span-6 lumina-card p-gutter-lg flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-headline text-headline-sm text-primary-navy">Recent Quiz Results</h2>
+        <span class="lumina-badge bg-light-primary-container text-light-on-primary-container">Auto-Graded</span>
+      </div>
+      {% if recent_quiz_attempts %}
+        <div class="overflow-x-auto">
+          <table class="lumina-table">
+            <thead>
+              <tr>
+                <th>Quiz</th>
+                <th>Score</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for attempt in recent_quiz_attempts %}
+                <tr>
+                  <td>
+                    <a href="{% url 'assessments:quiz_result' attempt.pk %}" class="font-label text-label-md text-primary-navy hover:text-primary-deep transition-colors">{{ attempt.quiz.title }}</a>
+                    <p class="font-body text-[12px] text-light-on-surface-muted">{{ attempt.quiz.course.course_code }} &middot; Attempt #{{ attempt.attempt_number }}</p>
+                  </td>
+                  <td class="font-mono text-mono-sm tabular-nums">{{ attempt.percentage }}%</td>
+                  <td>
+                    {% if attempt.passed %}
+                      <span class="lumina-badge bg-light-success-container text-light-on-success-container">Passed</span>
+                    {% else %}
+                      <span class="lumina-badge bg-light-error-container text-light-on-error-container">Retry</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="font-body text-body-sm text-light-on-surface-muted py-6 text-center">
+          No submitted quiz attempts yet. <a href="{% url 'assessments:quiz_list' %}" class="text-primary-deep font-label hover:underline">Browse quizzes</a>.
+        </p>
+      {% endif %}
+    </div>
+
+    <!-- Upcoming Assignments & Quizzes -->
+    <div class="lg:col-span-6 lumina-card p-gutter-lg flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-headline text-headline-sm text-primary-navy">Upcoming Assignments &amp; Quizzes</h2>
+        <span class="lumina-badge bg-light-warning-container text-light-on-warning-container">Coursework</span>
+      </div>
+      {% if upcoming_assignments or upcoming_quizzes %}
+        <div class="flex flex-col gap-3">
+          {% for asg in upcoming_assignments %}
+            <a href="{% url 'assessments:assignment_detail' asg.pk %}" class="p-3.5 rounded-md bg-light-surface border border-light-outline hover:border-primary-blue hover:bg-primary-tint/40 transition-colors flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="font-label text-label-md text-primary-navy truncate">{{ asg.title }}</p>
+                <p class="font-body text-[12px] text-light-on-surface-muted">
+                  {{ asg.course.course_code }}{% if asg.due_date %} &middot; Due {{ asg.due_date|date:"M d, Y" }}{% endif %}
+                </p>
+              </div>
+              {% if asg.student_submission %}
+                <span class="lumina-badge bg-light-success-container text-light-on-success-container shrink-0">{{ asg.student_submission.get_status_display }}</span>
+              {% else %}
+                <span class="lumina-badge bg-light-warning-container text-light-on-warning-container shrink-0">Pending</span>
+              {% endif %}
+            </a>
+          {% endfor %}
+          {% for quiz in upcoming_quizzes %}
+            <a href="{% url 'assessments:quiz_detail' quiz.pk %}" class="p-3.5 rounded-md bg-light-surface border border-light-outline hover:border-primary-blue hover:bg-primary-tint/40 transition-colors flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="font-label text-label-md text-primary-navy truncate">{{ quiz.title }}</p>
+                <p class="font-body text-[12px] text-light-on-surface-muted">
+                  {{ quiz.course.course_code }} &middot; Quiz{% if quiz.available_until %} &middot; Closes {{ quiz.available_until|date:"M d, Y" }}{% endif %}
+                </p>
+              </div>
+              <span class="lumina-badge bg-light-primary-container text-light-on-primary-container shrink-0">Quiz</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="font-body text-body-sm text-light-on-surface-muted py-6 text-center">
+          No published assignments or quizzes in your enrolled courses yet.
+        </p>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- 5. Recommended Courses (Published Courses Not Yet Enrolled In) -->
+  {% if recommended_courses %}
+    <section id="recommended" class="flex flex-col gap-gutter-md" data-reveal>
+      <div class="flex flex-wrap items-end justify-between gap-gutter-sm">
+        <div>
+          <h2 class="font-headline text-headline-md text-primary-navy">Recommended Courses</h2>
+          <p class="font-body text-body-md text-light-on-surface-muted">Published courses you can enroll in right away.</p>
+        </div>
+        <a href="{% url 'courses:catalog' %}" class="inline-flex items-center gap-1.5 font-label text-label-md text-primary-deep hover:text-primary-navy transition-colors">
+          <span>Explore full catalog</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-lg items-stretch">
+        {% for course in recommended_courses %}
+          <article class="lumina-card lumina-card-interactive overflow-hidden flex flex-col">
+            <div class="relative h-40 bg-primary-navy overflow-hidden">
+              {% if course.thumbnail_path %}
+                <img src="{{ course.thumbnail_path }}" alt="{{ course.title }}" class="w-full h-full object-cover">
+              {% else %}
+                <img src="{% static course.fallback_image %}" alt="{{ course.title }}" class="w-full h-full object-cover">
+              {% endif %}
+              <span class="absolute top-3 left-3 lumina-badge bg-white/95 text-light-on-primary-container">{{ course.category.name }}</span>
+            </div>
+            <div class="p-gutter-lg flex-1 flex flex-col gap-2">
+              <p class="font-mono text-mono-sm text-primary-deep">{{ course.course_code }}</p>
+              <h3 class="font-headline text-title-md text-primary-navy">{{ course.title }}</h3>
+              <p class="font-body text-body-sm text-light-on-surface-muted">{{ course.instructor.get_full_name|default:course.instructor.username }} &middot; {{ course.duration_hours }}h</p>
+            </div>
+            <footer class="px-gutter-lg pb-gutter-lg grid grid-cols-2 gap-2">
+              <a href="{% url 'courses:detail' course.slug %}" class="lumina-btn-secondary py-2 text-label-md">Details</a>
+              <form method="post" action="{% url 'enrollments:enroll' course.slug %}" data-loading-form>
+                {% csrf_token %}
+                <button type="submit" data-loading-text="Enrolling..." class="lumina-btn-primary w-full py-2 text-label-md">Enroll Now</button>
+              </form>
+            </footer>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

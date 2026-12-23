@@ -1,0 +1,120 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Attempt #{{ attempt.attempt_number }}: {{ quiz.title }} — Lumina LMS{% endblock %}
+{% block page_heading %}{{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div id="lumina-quiz-runner" class="flex flex-col gap-gutter-lg lumina-page-enter">
+  <!-- Top Progress & Optional Server-Anchored Timer -->
+  <section class="lumina-card p-gutter-lg flex flex-col gap-3 animate-enter delay-1">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="lumina-badge bg-light-primary-container text-light-on-primary-container">Attempt #{{ attempt.attempt_number }}</span>
+        <span id="quiz-answered-count" class="font-mono text-mono-sm text-primary-navy tabular-nums">0 / {{ questions|length }} answered</span>
+      </div>
+      {% if remaining_seconds is not None %}
+        <div id="quiz-countdown-timer" data-remaining-seconds="{{ remaining_seconds }}" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-light-surface border border-light-outline font-mono text-mono-sm text-primary-navy transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">timer</span>
+          <span id="quiz-timer-display">--:--</span>
+        </div>
+      {% endif %}
+    </div>
+    <div class="lumina-progress-track">
+      <div id="quiz-progress-bar" class="lumina-progress-fill" style="width: 0%;"></div>
+    </div>
+  </section>
+
+  {% if time_expired %}
+  <div class="p-4 rounded-md bg-light-error-container border border-red-200 text-light-on-error-container font-body text-body-sm flex items-center gap-2">
+    <span class="material-symbols-outlined text-[20px] text-light-error" aria-hidden="true">alarm</span>
+    <span>The time limit for this attempt has expired. Please submit your answers now.</span>
+  </div>
+  {% endif %}
+
+  <form id="quiz-submit-form" method="post" action="{% url 'assessments:quiz_submit' attempt.pk %}" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+    {% csrf_token %}
+
+    <!-- Main Single-Question Interactive Panel -->
+    <section class="lg:col-span-8 flex flex-col gap-gutter-md">
+      {% for q in questions %}
+        <div class="quiz-question-panel lumina-card p-gutter-lg sm:p-gutter-xl {% if forloop.first %}is-active{% endif %}">
+          <div class="flex items-center justify-between gap-2 pb-4 border-b border-light-outline mb-5">
+            <span class="lumina-badge bg-primary-navy text-white">Question {{ forloop.counter }} of {{ questions|length }}</span>
+            <span class="font-mono text-mono-sm text-teal-deep tabular-nums">{{ q.points }} pt{{ q.points|pluralize }}</span>
+          </div>
+
+          <h2 class="font-headline text-headline-sm text-primary-navy leading-snug mb-6">{{ q.question_text }}</h2>
+
+          <fieldset class="flex flex-col gap-3">
+            <legend class="sr-only">Choose one option for question {{ forloop.counter }}</legend>
+            {% for opt in q.options %}
+              <label class="block cursor-pointer">
+                <input type="radio" name="question_{{ q.id }}" value="{{ opt.id }}" class="quiz-option-input sr-only" {% if q.selected_option_id == opt.id %}checked{% endif %}>
+                <div class="quiz-option-card p-4 rounded-md border border-light-outline bg-light-surface/60 flex items-center gap-3.5">
+                  <span class="w-7 h-7 rounded-full border border-light-outline bg-white flex items-center justify-center font-mono text-mono-sm text-primary-navy shrink-0">{{ forloop.counter }}</span>
+                  <span class="font-body text-body-md text-light-on-surface">{{ opt.option_text }}</span>
+                </div>
+              </label>
+            {% endfor %}
+          </fieldset>
+        </div>
+      {% endfor %}
+
+      <!-- Navigation Bar -->
+      <div class="lumina-card p-gutter-md flex flex-wrap items-center justify-between gap-3">
+        <button id="quiz-prev-btn" type="button" class="lumina-btn-secondary px-4 py-2.5 text-label-md disabled:opacity-40 disabled:cursor-not-allowed">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+          <span>Previous</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button id="quiz-next-btn" type="button" class="lumina-btn-secondary px-4 py-2.5 text-label-md">
+            <span>Next</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+          </button>
+          <button id="quiz-open-submit-btn" type="button" data-modal-open="quiz-confirm-modal" class="lumina-btn-primary px-5 py-2.5 text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+            <span>Submit Quiz</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Question Navigator Sidebar -->
+    <aside class="lg:col-span-4 lumina-card p-gutter-lg flex flex-col gap-4 lg:sticky lg:top-20">
+      <h3 class="font-headline text-title-md text-primary-navy">Question Navigator</h3>
+      <div class="grid grid-cols-5 gap-2">
+        {% for q in questions %}
+          <button type="button" data-q-jump="{{ forloop.counter0 }}" class="quiz-nav-pill h-10 rounded-DEFAULT border border-light-outline bg-light-surface font-mono text-mono-sm text-primary-navy flex items-center justify-center">
+            {{ forloop.counter }}
+          </button>
+        {% endfor %}
+      </div>
+      <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-light-outline text-[12px] text-light-on-surface-muted">
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-primary-navy"></span> Current</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-teal-tint border border-accent-teal"></span> Answered</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-light-surface border border-light-outline"></span> Unanswered</span>
+      </div>
+    </aside>
+
+    <!-- Animated Submission Confirmation Modal -->
+    <div id="quiz-confirm-modal" data-modal class="fixed inset-0 z-50 hidden items-center justify-center bg-primary-navy/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+      <div class="lumina-modal-panel bg-light-surface-card border border-light-outline rounded-lg shadow-xl max-w-md w-full p-gutter-lg flex flex-col gap-4">
+        <div class="flex items-start gap-3">
+          <span class="w-10 h-10 rounded-md bg-light-primary-container text-primary-deep flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span>
+          </span>
+          <div>
+            <h3 id="confirm-modal-title" class="font-headline text-title-md text-primary-navy">Submit Quiz Attempt?</h3>
+            <p id="quiz-submit-summary" class="font-body text-body-sm text-light-on-surface-muted mt-1">Checking answered questions...</p>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-light-outline">
+          <button type="button" data-modal-close class="lumina-btn-secondary px-4 py-2 text-label-md">Keep Reviewing</button>
+          <button type="submit" class="lumina-btn-primary px-5 py-2 text-label-md">Confirm &amp; Submit</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

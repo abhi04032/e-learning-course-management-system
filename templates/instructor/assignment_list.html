@@ -1,0 +1,65 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Assignments — Instructor Studio — Lumina LMS{% endblock %}
+{% block page_heading %}Assignments{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-gutter-lg lumina-page-enter">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md animate-enter delay-1">
+    <div>
+      <h2 class="font-display text-headline-lg text-primary-navy">Course Assignments</h2>
+      <p class="font-body text-body-md text-light-on-surface-muted mt-1">Create assignments, set due dates, and track pending student submissions.</p>
+    </div>
+    <a href="{% url 'instructor:assignment_create' %}" class="lumina-btn-primary px-4 py-2.5 text-label-md w-fit">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span> Create Assignment
+    </a>
+  </div>
+
+  <form method="get" action="{% url 'instructor:assignment_list' %}" class="lumina-card p-gutter-md grid grid-cols-1 sm:grid-cols-3 gap-3 animate-enter delay-2">
+    <input type="search" name="q" value="{{ search_query }}" placeholder="Search assignments..." class="lumina-input">
+    <select name="course" class="lumina-input">
+      <option value="">All Courses</option>
+      {% for c in courses %}
+        <option value="{{ c.pk }}" {% if course_filter == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.course_code }} — {{ c.title }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="lumina-btn-primary px-4 text-label-md w-fit">Filter</button>
+  </form>
+
+  {% if page_obj.object_list %}
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-lg animate-enter delay-3">
+      {% for asg in page_obj.object_list %}
+        <article class="lumina-card lumina-card-interactive p-gutter-lg flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <span class="font-mono text-mono-sm text-primary-deep">{{ asg.course.course_code }}</span>
+            {% if asg.is_published %}
+              <span class="lumina-badge bg-light-success-container text-light-on-success-container">Published</span>
+            {% else %}
+              <span class="lumina-badge bg-light-warning-container text-light-on-warning-container">Draft</span>
+            {% endif %}
+          </div>
+          <h3 class="font-headline text-title-md text-primary-navy">{{ asg.title }}</h3>
+          <p class="font-body text-body-sm text-light-on-surface-muted">Max {{ asg.max_marks }} marks{% if asg.due_date %} &middot; Due {{ asg.due_date|date:"M d, Y" }}{% endif %}</p>
+          <div class="flex flex-wrap gap-3 font-mono text-mono-sm text-light-on-surface-muted tabular-nums mt-auto">
+            <span>{{ asg.submission_count }} total</span>
+            {% if asg.pending_count > 0 %}<span class="text-light-warning font-semibold">{{ asg.pending_count }} pending</span>{% endif %}
+          </div>
+          <footer class="pt-3 border-t border-light-outline flex items-center gap-2">
+            <a href="{% url 'instructor:assignment_edit' asg.pk %}" class="lumina-btn-secondary flex-1 py-2 text-label-md">Edit</a>
+            <form method="post" action="{% url 'instructor:assignment_toggle_publish' asg.pk %}" class="flex-1">
+              {% csrf_token %}
+              <button type="submit" class="lumina-btn-primary w-full py-2 text-label-md">{% if asg.is_published %}Unpublish{% else %}Publish{% endif %}</button>
+            </form>
+          </footer>
+        </article>
+      {% endfor %}
+    </div>
+    {% include 'partials/_pagination.html' with page_obj=page_obj query_string=query_string %}
+  {% else %}
+    <div class="animate-enter delay-3">
+      {% url 'instructor:assignment_create' as create_asg_url %}
+      {% include 'partials/_empty_state.html' with icon='assignment' title='No Assignments Yet' message='Create coursework assignments for your students to submit and review.' cta_url=create_asg_url cta_label='Create Assignment' %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

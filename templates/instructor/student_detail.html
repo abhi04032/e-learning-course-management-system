@@ -1,0 +1,76 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}{{ enrollment.student.get_full_name|default:enrollment.student.username }} — Progress — Lumina LMS{% endblock %}
+{% block page_heading %}Student Progress{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-gutter-lg lumina-page-enter">
+  <a href="{% url 'instructor:student_list' %}" class="inline-flex items-center gap-1 text-body-sm text-light-on-surface-muted hover:text-primary-deep">
+    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span> Back to Students
+  </a>
+
+  <section class="auth-hero-mesh rounded-lg p-gutter-xl text-white shadow-md animate-enter delay-1">
+    <div class="flex flex-wrap items-center justify-between gap-gutter-lg">
+      <div>
+        <span class="lumina-badge bg-white/15 text-white font-mono">{{ enrollment.course.course_code }}</span>
+        <h2 class="font-display text-headline-lg text-white mt-2">{{ enrollment.student.get_full_name|default:enrollment.student.username }}</h2>
+        <p class="font-body text-body-sm text-white/80">{{ enrollment.student.email }} &middot; Enrolled {{ enrollment.enrolled_at|date:"M d, Y" }}</p>
+      </div>
+      <div class="result-score-badge rounded-xl bg-white/10 border border-white/20 px-6 py-4 text-center">
+        <p class="font-display text-display-lg text-white tabular-nums" data-counter="{{ enrollment.progress_percent }}" data-counter-decimals="0" data-counter-suffix="%">{{ enrollment.progress_percent|floatformat:0 }}%</p>
+        <p class="font-label text-label-sm text-accent-teal">{{ enrollment.get_status_display }}</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+    <section class="lg:col-span-6 lumina-card p-gutter-lg flex flex-col gap-3">
+      <h3 class="font-headline text-title-md text-primary-navy">Lesson Completion</h3>
+      <ul class="divide-y divide-light-outline">
+        {% for row in progress_rows %}
+          <li class="py-2.5 flex items-center justify-between gap-2 text-body-sm">
+            <span class="text-primary-navy truncate">M{{ row.lesson.module.order_index }}.L{{ row.lesson.order_index }} — {{ row.lesson.title }}</span>
+            {% if row.is_completed %}
+              <span class="lumina-badge bg-light-success-container text-light-on-success-container shrink-0">Done</span>
+            {% else %}
+              <span class="lumina-badge bg-light-surface text-light-on-surface-muted shrink-0">In Progress</span>
+            {% endif %}
+          </li>
+        {% empty %}
+          <li class="py-4 text-body-sm text-light-on-surface-muted">No lesson progress recorded yet.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+      <section class="lumina-card p-gutter-lg flex flex-col gap-3">
+        <h3 class="font-headline text-title-md text-primary-navy">Quiz Attempts</h3>
+        <ul class="divide-y divide-light-outline">
+          {% for att in quiz_attempts %}
+            <li class="py-2.5 flex items-center justify-between gap-2 text-body-sm">
+              <span class="text-primary-navy">{{ att.quiz.title }} <span class="font-mono text-[11px] text-light-on-surface-muted">#{{ att.attempt_number }}</span></span>
+              <span class="font-mono text-mono-sm {% if att.passed %}text-teal-deep{% else %}text-light-error{% endif %}">{% if att.is_submitted %}{{ att.percentage }}%{% else %}In Progress{% endif %}</span>
+            </li>
+          {% empty %}
+            <li class="py-4 text-body-sm text-light-on-surface-muted">No quiz attempts yet.</li>
+          {% endfor %}
+        </ul>
+      </section>
+
+      <section class="lumina-card p-gutter-lg flex flex-col gap-3">
+        <h3 class="font-headline text-title-md text-primary-navy">Assignment Submissions</h3>
+        <ul class="divide-y divide-light-outline">
+          {% for sub in submissions %}
+            <li class="py-2.5 flex items-center justify-between gap-2 text-body-sm">
+              <a href="{% url 'instructor:submission_grade' sub.pk %}" class="text-primary-navy hover:text-primary-deep font-medium">{{ sub.assignment.title }}</a>
+              <span class="lumina-badge bg-light-primary-container text-light-on-primary-container">{{ sub.get_status_display }}</span>
+            </li>
+          {% empty %}
+            <li class="py-4 text-body-sm text-light-on-surface-muted">No submissions yet.</li>
+          {% endfor %}
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

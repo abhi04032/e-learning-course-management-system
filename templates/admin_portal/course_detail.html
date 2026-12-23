@@ -1,0 +1,57 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}{{ course.title }} — Admin Console — Lumina LMS{% endblock %}
+{% block page_heading %}Course Oversight{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-gutter-lg lumina-page-enter">
+  <section class="auth-hero-mesh rounded-lg p-gutter-xl text-white shadow-md animate-enter delay-1">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-lg">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <a href="{% url 'admin_portal:course_list' %}" class="text-label-sm text-white/80 hover:text-white">&larr; Courses</a>
+          <span class="lumina-badge bg-white/15 text-white font-mono">{{ course.course_code }}</span>
+          <span class="lumina-badge {% if course.status == 'PUBLISHED' %}bg-teal-deep{% else %}bg-amber-600/90{% endif %} text-white">{{ course.get_status_display }}</span>
+        </div>
+        <h2 class="font-display text-headline-lg text-white">{{ course.title }}</h2>
+        <p class="font-body text-body-sm text-white/80">Instructor: {{ course.instructor.get_full_name|default:course.instructor.username }} &middot; {{ course.category.name }} &middot; {{ enrollment_count }} enrolled</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="{% url 'instructor:course_detail' course.pk %}" class="px-4 py-2.5 rounded-md bg-white/15 border border-white/20 text-white font-label text-label-md hover:bg-white/25 transition-colors">Edit Curriculum</a>
+        <form method="post" action="{% url 'admin_portal:course_toggle_status' course.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="lumina-btn-primary px-4 py-2.5 text-label-md">{% if course.status == 'PUBLISHED' %}Unpublish{% else %}Publish{% endif %}</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+    <section class="lg:col-span-7 lumina-card p-gutter-lg flex flex-col gap-3">
+      <h3 class="font-headline text-title-md text-primary-navy">Curriculum ({{ modules|length }} Modules)</h3>
+      {% for mod in modules %}
+        <div class="p-3.5 rounded-md bg-light-surface border border-light-outline">
+          <p class="font-label text-label-md text-primary-navy">M{{ mod.order_index }}: {{ mod.title }} <span class="text-light-on-surface-muted font-normal">({{ mod.lessons.all|length }} lessons)</span></p>
+        </div>
+      {% empty %}
+        <p class="font-body text-body-sm text-light-on-surface-muted">No modules added yet.</p>
+      {% endfor %}
+    </section>
+
+    <section class="lg:col-span-5 lumina-card p-gutter-lg flex flex-col gap-3">
+      <h3 class="font-headline text-title-md text-primary-navy">Assessments &amp; Enrollments</h3>
+      <p class="font-body text-body-sm text-light-on-surface-muted">{{ quizzes|length }} quiz{{ quizzes|pluralize:"zes" }} &middot; {{ assignments|length }} assignment{{ assignments|pluralize }} &middot; {{ enrollment_count }} enrollment{{ enrollment_count|pluralize }}</p>
+      <ul class="divide-y divide-light-outline">
+        {% for enr in enrollments %}
+          <li class="py-2 flex items-center justify-between text-body-sm">
+            <a href="{% url 'admin_portal:enrollment_detail' enr.pk %}" class="text-primary-navy hover:text-primary-deep">{{ enr.student.get_full_name|default:enr.student.username }}</a>
+            <span class="font-mono text-mono-sm text-teal-deep">{{ enr.progress_percent|floatformat:0 }}%</span>
+          </li>
+        {% empty %}
+          <li class="py-2 text-body-sm text-light-on-surface-muted">No enrollments yet.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+<div class="p-gutter-md flex items-center justify-between border-b border-white/10">
+  <a href="{% url 'core:student_dashboard' %}" class="flex items-center gap-3">
+    <div class="w-9 h-9 rounded-md bg-gradient-to-br from-primary-blue to-accent-teal flex items-center justify-center shadow-sm">
+      <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3L3 7.5L12 12L21 7.5L12 3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path d="M6 10.5V16.5C6 18.5 8.686 20 12 20C15.314 20 18 18.5 18 16.5V10.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+    </div>
+    <div>
+      <span class="block font-headline text-title-md text-white leading-tight">Lumina LMS</span>
+      <span class="block font-label text-[11px] text-accent-teal">Student Portal</span>
+    </div>
+  </a>
+  <button type="button" data-sidebar-close class="lg:hidden text-white/70 hover:text-white" aria-label="Close navigation">
+    <span class="material-symbols-outlined text-[20px]">close</span>
+  </button>
+</div>
+<nav class="flex-1 p-3 flex flex-col gap-1 overflow-y-auto" aria-label="Student navigation">
+  <a href="{% url 'core:student_dashboard' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-DEFAULT font-label text-label-md transition-colors {% if request.resolver_match.url_name == 'student_dashboard' %}bg-white/15 text-white shadow-sm{% else %}text-white/80 hover:bg-white/10 hover:text-white{% endif %}">
+    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+    <span>Dashboard</span>
+  </a>
+  <a href="{% url 'enrollments:my_courses' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-DEFAULT font-label text-label-md transition-colors {% if request.resolver_match.url_name == 'my_courses' or request.resolver_match.url_name == 'lesson_player' or request.resolver_match.url_name == 'lesson_player_lesson' %}bg-white/15 text-white shadow-sm{% else %}text-white/80 hover:bg-white/10 hover:text-white{% endif %}">
+    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+    <span>My Courses</span>
+  </a>
+  <a href="{% url 'courses:catalog' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-DEFAULT font-label text-label-md text-white/80 hover:bg-white/10 hover:text-white transition-colors">
+    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">explore</span>
+    <span>Browse Courses</span>
+  </a>
+  <a href="{% url 'assessments:quiz_list' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-DEFAULT font-label text-label-md transition-colors {% if request.resolver_match.url_name == 'quiz_list' or request.resolver_match.url_name == 'quiz_detail' or request.resolver_match.url_name == 'quiz_take' or request.resolver_match.url_name == 'quiz_result' %}bg-white/15 text-white shadow-sm{% else %}text-white/80 hover:bg-white/10 hover:text-white{% endif %}">
+    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">quiz</span>
+    <span>My Quizzes</span>
+  </a>
+  <a href="{% url 'assessments:assignment_list' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-DEFAULT font-label text-label-md transition-colors {% if request.resolver_match.url_name == 'assignment_list' or request.resolver_match.url_name == 'assignment_detail' %}bg-white/15 text-white shadow-sm{% else %}text-white/80 hover:bg-white/10 hover:text-white{% endif %}">
+    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assignment</span>
+    <span>Assignments</span>
+  </a>
+  <span class="px-3 pt-4 pb-1 font-label text-[11px] uppercase tracking-wider text-white/40">Account</span>
+  <a href="{% url 'accounts:profile' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-DEFAULT font-label text-label-md transition-colors {% if request.resolver_match.url_name == 'profile' %}bg-white/15 text-white shadow-sm{% else %}text-white/80 hover:bg-white/10 hover:text-white{% endif %}">
+    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+    <span>My Profile</span>
+  </a>
+  <a href="{% url 'accounts:password_change' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-DEFAULT font-label text-label-md transition-colors {% if request.resolver_match.url_name == 'password_change' %}bg-white/15 text-white shadow-sm{% else %}text-white/80 hover:bg-white/10 hover:text-white{% endif %}">
+    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">lock</span>
+    <span>Security</span>
+  </a>
+  <a href="{% url 'core:home' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-DEFAULT font-label text-label-md text-white/70 hover:bg-white/10 hover:text-white transition-colors">
+    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+    <span>Public Site</span>
+  </a>
+</nav>
+<div class="p-3 border-t border-white/10">
+  <form method="post" action="{% url 'accounts:logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-DEFAULT font-label text-label-md text-white/80 hover:bg-white/10 hover:text-white transition-colors">
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+      <span>Logout</span>
+    </button>
+  </form>
+</div>

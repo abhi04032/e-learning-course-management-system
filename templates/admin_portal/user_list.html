@@ -1,0 +1,65 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}User Management — Admin Console — Lumina LMS{% endblock %}
+{% block page_heading %}User Management{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-gutter-lg lumina-page-enter">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 animate-enter delay-1">
+    <div>
+      <h2 class="font-display text-headline-lg text-primary-navy">Platform Users</h2>
+      <p class="font-body text-body-md text-light-on-surface-muted">Search accounts, manage roles, and control account activation status.</p>
+    </div>
+    <span class="font-mono text-mono-sm text-light-on-surface-muted tabular-nums">{{ total_results }} user{{ total_results|pluralize }}</span>
+  </div>
+
+  <form method="get" class="lumina-card p-gutter-md grid grid-cols-1 sm:grid-cols-4 gap-3 animate-enter delay-2">
+    <input type="search" name="q" value="{{ search_query }}" placeholder="Search name, email, username..." class="lumina-input sm:col-span-2">
+    <select name="role" class="lumina-input">
+      <option value="">All Roles</option>
+      <option value="STUDENT" {% if role_filter == 'STUDENT' %}selected{% endif %}>Student</option>
+      <option value="INSTRUCTOR" {% if role_filter == 'INSTRUCTOR' %}selected{% endif %}>Instructor</option>
+      <option value="ADMIN" {% if role_filter == 'ADMIN' %}selected{% endif %}>Admin</option>
+    </select>
+    <div class="flex gap-2">
+      <select name="status" class="lumina-input flex-1">
+        <option value="">All Status</option>
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>
+      </select>
+      <button type="submit" class="lumina-btn-primary px-4 text-label-md">Filter</button>
+    </div>
+  </form>
+
+  {% if page_obj.object_list %}
+    <div class="lumina-card overflow-hidden animate-enter delay-3">
+      <div class="overflow-x-auto">
+        <table class="lumina-table">
+          <thead><tr><th>User</th><th>Role</th><th class="hidden md:table-cell">Joined</th><th>Status</th><th class="text-right">Action</th></tr></thead>
+          <tbody>
+            {% for u in page_obj.object_list %}
+              <tr class="instructor-row-hover">
+                <td>
+                  <p class="font-label text-label-md text-primary-navy">{{ u.get_full_name|default:u.username }}</p>
+                  <p class="font-body text-[12px] text-light-on-surface-muted">{{ u.email }}</p>
+                </td>
+                <td><span class="lumina-badge bg-light-primary-container text-light-on-primary-container">{{ u.get_role_display }}</span></td>
+                <td class="hidden md:table-cell font-body text-body-sm text-light-on-surface-muted">{{ u.date_joined|date:"M d, Y" }}</td>
+                <td>{% if u.is_active %}<span class="lumina-badge bg-light-success-container text-light-on-success-container">Active</span>{% else %}<span class="lumina-badge bg-light-error-container text-light-on-error-container">Inactive</span>{% endif %}</td>
+                <td class="text-right">
+                  <a href="{% url 'admin_portal:user_detail' u.pk %}" class="lumina-btn-secondary px-3 py-1.5 text-label-sm">View</a>
+                  <a href="{% url 'admin_portal:user_edit' u.pk %}" class="lumina-btn-primary px-3 py-1.5 text-label-sm ml-1">Edit</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% include 'partials/_pagination.html' with page_obj=page_obj query_string=query_string %}
+  {% else %}
+    {% url 'admin_portal:user_list' as u_url %}
+    {% include 'partials/_empty_state.html' with icon='group_off' title='No Matching Users' message='Adjust your search or role filters to find accounts.' cta_url=u_url cta_label='Clear Filters' %}
+  {% endif %}
+</div>
+{% endblock %}

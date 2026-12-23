@@ -1,0 +1,88 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Excel Report Center — Admin Console — Lumina LMS{% endblock %}
+{% block page_heading %}Excel Report Center{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-gutter-lg lumina-page-enter">
+  <!-- Hero -->
+  <section class="auth-hero-mesh relative overflow-hidden rounded-lg p-gutter-lg sm:p-gutter-xl text-white shadow-md animate-enter delay-1">
+    <div class="relative z-10 flex flex-col gap-2 max-w-2xl">
+      <span class="inline-flex w-fit items-center gap-2 px-3 py-1 rounded-full bg-teal-deep text-white font-label text-label-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">description</span>
+        <span>OpenPyXL Multi-Sheet .xlsx Exports</span>
+      </span>
+      <h2 class="font-display text-display-lg-mobile sm:text-display-lg text-white">Report Center</h2>
+      <p class="font-body text-body-md text-white/80">Generate live, styled Excel workbooks streamed directly in memory with formula-injection protection, frozen headers, and auto-filters. Active scope: <strong>{{ filters.summary_label }}</strong></p>
+    </div>
+  </section>
+
+  {% if filters.errors %}
+    <div class="p-4 rounded-md bg-light-error-container border border-red-200 text-light-on-error-container text-body-sm lumina-error-shake" role="alert">
+      {% for err in filters.errors %}<p>{{ err }}</p>{% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Shared Filter Bar -->
+  <form method="get" action="{% url 'reports_excel:report_center' %}" class="lumina-card p-gutter-lg grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 animate-enter delay-2">
+    <div>
+      <label class="block font-label text-[11px] text-light-on-surface-muted mb-1">Start Date</label>
+      <input type="date" name="date_from" value="{{ filters.date_from|date:'Y-m-d'|default:'' }}" class="lumina-input">
+    </div>
+    <div>
+      <label class="block font-label text-[11px] text-light-on-surface-muted mb-1">End Date</label>
+      <input type="date" name="date_to" value="{{ filters.date_to|date:'Y-m-d'|default:'' }}" class="lumina-input">
+    </div>
+    <div>
+      <label class="block font-label text-[11px] text-light-on-surface-muted mb-1">Course</label>
+      <select name="course" class="lumina-input">
+        <option value="">All Courses</option>
+        {% for c in courses %}<option value="{{ c.pk }}" {% if filters.course_id == c.pk %}selected{% endif %}>{{ c.course_code }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="block font-label text-[11px] text-light-on-surface-muted mb-1">Instructor</label>
+      <select name="instructor" class="lumina-input">
+        <option value="">All Instructors</option>
+        {% for i in instructors %}<option value="{{ i.pk }}" {% if filters.instructor_id == i.pk %}selected{% endif %}>{{ i.get_full_name|default:i.username }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="block font-label text-[11px] text-light-on-surface-muted mb-1">Student</label>
+      <select name="student" class="lumina-input">
+        <option value="">All Students</option>
+        {% for s in students %}<option value="{{ s.pk }}" {% if filters.student_id == s.pk %}selected{% endif %}>{{ s.get_full_name|default:s.username }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="flex items-end gap-2">
+      <button type="submit" class="lumina-btn-primary px-4 py-2.5 text-label-md flex-1">Apply</button>
+      <a href="{% url 'reports_excel:report_center' %}" class="lumina-btn-secondary px-3 py-2.5 text-label-md">Reset</a>
+    </div>
+  </form>
+
+  <!-- 5 Downloadable Excel Report Cards -->
+  <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-lg animate-enter delay-3">
+    {% for rpt in reports %}
+      <article class="lumina-card lumina-card-interactive p-gutter-lg flex flex-col gap-4">
+        <div class="flex items-start gap-3">
+          <span class="w-11 h-11 rounded-md bg-light-primary-container text-primary-deep flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">{{ rpt.icon }}</span>
+          </span>
+          <div>
+            <h3 class="font-headline text-title-md text-primary-navy">{{ rpt.title }}</h3>
+            <p class="font-body text-body-sm text-light-on-surface-muted mt-1">{{ rpt.description }}</p>
+          </div>
+        </div>
+        <div class="p-3 rounded-md bg-light-surface border border-light-outline mt-auto">
+          <span class="block font-label text-[11px] uppercase text-light-on-surface-muted mb-0.5">Worksheets</span>
+          <span class="font-mono text-[12px] text-primary-navy">{{ rpt.sheets }}</span>
+        </div>
+        <a href="{% url 'reports_excel:download' rpt.key %}{% if query_string %}?{{ query_string }}{% endif %}" class="lumina-btn-primary w-full py-2.5 text-label-md">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+          <span>Download .xlsx</span>
+        </a>
+      </article>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

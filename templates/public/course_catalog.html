@@ -1,0 +1,79 @@
+{% extends 'base_public.html' %}
+
+{% block title %}Course Catalog — Lumina LMS{% endblock %}
+
+{% block content %}
+<div class="max-w-[1440px] w-full mx-auto px-4 sm:px-gutter-lg py-10 flex flex-col gap-gutter-lg animate-enter">
+  <!-- Header & Search -->
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+    <div>
+      <h1 class="font-display text-display-lg-mobile sm:text-display-lg text-primary-navy">Course Catalog</h1>
+      <p class="font-body text-body-lg text-light-on-surface-muted mt-1">
+        Explore published courses across active categories and skill levels.
+      </p>
+    </div>
+
+    <form method="get" action="{% url 'courses:catalog' %}" class="relative flex items-center w-full md:w-80">
+      {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+      {% if active_level %}<input type="hidden" name="level" value="{{ active_level }}">{% endif %}
+      <label for="catalog-search" class="sr-only">Search catalog</label>
+      <span class="material-symbols-outlined text-[18px] text-light-on-surface-muted absolute left-3.5 pointer-events-none" aria-hidden="true">search</span>
+      <input id="catalog-search" type="search" name="q" value="{{ search_query }}" placeholder="Search courses or instructors..." class="lumina-input pl-10 bg-light-surface-card">
+    </form>
+  </div>
+
+  <!-- Category Pills & Level Filter -->
+  <div class="lumina-card p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Category filter">
+      <a href="{% url 'courses:catalog' %}{% if search_query or active_level %}?{% if search_query %}q={{ search_query|urlencode }}{% endif %}{% if search_query and active_level %}&{% endif %}{% if active_level %}level={{ active_level }}{% endif %}{% endif %}"
+         class="px-3.5 py-1.5 rounded-full font-label text-label-sm transition-colors {% if not active_category %}bg-primary-navy text-white{% else %}bg-light-surface text-light-on-surface-muted hover:text-primary-navy{% endif %}">
+        All Categories
+      </a>
+      {% for cat in categories %}
+        <a href="{% url 'courses:catalog' %}?category={{ cat.slug }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if active_level %}&level={{ active_level }}{% endif %}"
+           class="px-3.5 py-1.5 rounded-full font-label text-label-sm transition-colors {% if active_category == cat.slug %}bg-primary-navy text-white{% else %}bg-light-surface text-light-on-surface-muted hover:text-primary-navy{% endif %}">
+          {{ cat.name }}
+        </a>
+      {% endfor %}
+    </div>
+
+    <form method="get" action="{% url 'courses:catalog' %}" class="flex items-center gap-2">
+      {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+      {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+      <select id="level-filter" name="level" aria-label="Difficulty filter" class="lumina-input py-1.5 pr-8 w-auto font-label text-body-sm text-primary-navy">
+        <option value="">All Levels</option>
+        {% for val, label in levels %}
+          <option value="{{ val }}" {% if active_level == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="lumina-btn-secondary px-3 py-1.5 text-label-sm sm:hidden">Filter</button>
+    </form>
+  </div>
+
+  <!-- Result Count -->
+  <div class="flex items-center justify-between text-body-sm text-light-on-surface-muted">
+    <span>Showing <strong class="text-primary-navy font-mono tabular-nums">{{ total_results }}</strong> published course{{ total_results|pluralize }}</span>
+    {% if search_query or active_category or active_level %}
+      <a href="{% url 'courses:catalog' %}" class="font-label text-label-md text-primary-deep hover:text-primary-navy transition-colors">Clear filters</a>
+    {% endif %}
+  </div>
+
+  <!-- Course Grid -->
+  {% if page_obj.object_list %}
+    <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-lg items-stretch">
+      {% for course in page_obj.object_list %}
+        {% include 'partials/_course_card.html' with course=course fallback_image=course.fallback_image show_level_badge=True %}
+      {% endfor %}
+    </div>
+    {% include 'partials/_pagination.html' with page_obj=page_obj query_string=query_string %}
+  {% else %}
+    {% url 'courses:catalog' as catalog_url %}
+    {% if search_query or active_category or active_level %}
+      {% include 'partials/_empty_state.html' with icon='search_off' title='No Matching Courses' message='No published courses match your current search or filters. Try clearing filters to view all available courses.' cta_url=catalog_url cta_label='View All Courses' %}
+    {% else %}
+      {% url 'core:home' as home_url %}
+      {% include 'partials/_empty_state.html' with icon='menu_book' title='No Published Courses Yet' message='The catalog is currently empty. Courses will appear here automatically once instructors publish them.' cta_url=home_url cta_label='Back to Home' %}
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

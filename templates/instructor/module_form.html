@@ -1,0 +1,41 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}{% if is_edit %}Edit Module{% else %}Add Module{% endif %} — {{ course.course_code }} — Lumina LMS{% endblock %}
+{% block page_heading %}{% if is_edit %}Edit Module{% else %}Add Module{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto flex flex-col gap-gutter-lg lumina-page-enter">
+  <a href="{% url 'instructor:course_detail' course.pk %}" class="inline-flex items-center gap-1 text-body-sm text-light-on-surface-muted hover:text-primary-deep">
+    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span> Back to {{ course.title }}
+  </a>
+
+  <section class="lumina-card p-gutter-xl {% if form.errors %}lumina-error-shake{% endif %} animate-enter delay-1">
+    <h2 class="font-display text-headline-md text-primary-navy mb-1">{% if is_edit %}Edit Module{% else %}New Module{% endif %}</h2>
+    <p class="font-body text-body-sm text-light-on-surface-muted mb-6">{{ course.course_code }} &middot; {{ course.title }}</p>
+
+    {% if form.non_field_errors %}
+      <div class="mb-4 p-3 rounded-md bg-light-error-container text-light-on-error-container text-body-sm" role="alert">{{ form.non_field_errors.0 }}</div>
+    {% endif %}
+
+    <form method="post" class="flex flex-col gap-4" data-loading-form novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        {% if field.field.widget.input_type == 'checkbox' %}
+          <label class="flex items-center gap-2.5 font-label text-label-md text-primary-navy cursor-pointer">{{ field }} <span>{{ field.label }}</span></label>
+        {% else %}
+          <div class="flex flex-col gap-1.5">
+            <label for="{{ field.id_for_label }}" class="font-label text-label-md text-primary-navy">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<p class="text-body-sm text-light-error">{{ field.errors.0 }}</p>{% endif %}
+          </div>
+        {% endif %}
+      {% endfor %}
+
+      <div class="flex flex-wrap gap-3 pt-4 border-t border-light-outline">
+        <button type="submit" data-loading-text="Saving..." class="lumina-btn-primary px-6 py-2.5 text-label-lg">Save Module</button>
+        <a href="{% url 'instructor:course_detail' course.pk %}" class="lumina-btn-secondary px-5 py-2.5 text-label-md">Cancel</a>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

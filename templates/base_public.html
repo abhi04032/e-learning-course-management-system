@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block layout %}
+<div class="min-h-screen flex flex-col">
+  {% include 'partials/_public_navbar.html' %}
+
+  <main class="flex-1 lumina-page-enter">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include 'partials/_public_footer.html' %}
+</div>
+{% endblock %}

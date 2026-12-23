@@ -1,0 +1,147 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}{{ quiz.title }} — Instructions — Lumina LMS{% endblock %}
+{% block page_heading %}Quiz Instructions{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-gutter-lg lumina-page-enter">
+  <!-- Hero Header -->
+  <section class="auth-hero-mesh relative overflow-hidden rounded-lg p-gutter-xl text-white shadow-md animate-enter delay-1">
+    <div class="hero-ambient absolute -top-16 -right-12 w-72 h-72 rounded-full bg-accent-teal/25 blur-3xl pointer-events-none" aria-hidden="true"></div>
+    <div class="relative z-10 flex flex-col gap-3 max-w-3xl">
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="{% url 'assessments:quiz_list' %}" class="inline-flex items-center gap-1 font-label text-label-sm text-white/80 hover:text-white">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+          <span>My Quizzes</span>
+        </a>
+        <span class="text-white/40">/</span>
+        <span class="lumina-badge bg-white/15 text-white font-mono">{{ quiz.course.course_code }}</span>
+        {% if is_available %}
+          <span class="lumina-badge bg-teal-deep text-white">Available</span>
+        {% else %}
+          <span class="lumina-badge bg-white/15 text-white">Closed / Unavailable</span>
+        {% endif %}
+      </div>
+      <h2 class="font-display text-display-lg-mobile sm:text-display-lg text-white">{{ quiz.title }}</h2>
+      <p class="font-body text-body-lg text-white/80">{{ quiz.course.title }}{% if quiz.module %} &middot; Module {{ quiz.module.order_index }}: {{ quiz.module.title }}{% endif %}</p>
+    </div>
+  </section>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+    <!-- Instructions & Rules -->
+    <section class="lg:col-span-8 flex flex-col gap-gutter-lg animate-enter delay-2">
+      <div class="lumina-card p-gutter-xl flex flex-col gap-4">
+        <h3 class="font-headline text-headline-sm text-primary-navy">Before You Begin</h3>
+        <div class="font-body text-body-md text-light-on-surface leading-relaxed whitespace-pre-line">
+          {{ quiz.instructions|default:"Read each single-choice multiple-choice question carefully and select the best answer before submitting." }}
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+          <div class="p-3.5 rounded-md bg-light-surface border border-light-outline">
+            <p class="font-metric text-headline-md text-primary-navy tabular-nums">{{ question_count }}</p>
+            <p class="font-label text-label-sm text-light-on-surface-muted">Questions</p>
+          </div>
+          <div class="p-3.5 rounded-md bg-light-surface border border-light-outline">
+            <p class="font-metric text-headline-md text-primary-navy tabular-nums">{{ quiz.pass_percent }}%</p>
+            <p class="font-label text-label-sm text-light-on-surface-muted">Pass Score</p>
+          </div>
+          <div class="p-3.5 rounded-md bg-light-surface border border-light-outline">
+            <p class="font-metric text-headline-md text-primary-navy tabular-nums">{{ attempts_remaining }}/{{ quiz.max_attempts }}</p>
+            <p class="font-label text-label-sm text-light-on-surface-muted">Tries Left</p>
+          </div>
+          <div class="p-3.5 rounded-md bg-light-surface border border-light-outline">
+            <p class="font-metric text-headline-md text-primary-navy tabular-nums">{% if quiz.time_limit_minutes %}{{ quiz.time_limit_minutes }}m{% else %}None{% endif %}</p>
+            <p class="font-label text-label-sm text-light-on-surface-muted">Time Limit</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Attempt History -->
+      <div class="lumina-card p-gutter-lg flex flex-col gap-3">
+        <h3 class="font-headline text-headline-sm text-primary-navy">Your Attempt History</h3>
+        {% if attempts %}
+          <div class="overflow-x-auto">
+            <table class="lumina-table">
+              <thead>
+                <tr>
+                  <th>Attempt</th>
+                  <th>Score</th>
+                  <th>Status</th>
+                  <th>Submitted</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for att in attempts %}
+                  <tr>
+                    <td class="font-mono text-mono-sm">#{{ att.attempt_number }}</td>
+                    <td class="font-mono text-mono-sm tabular-nums">{% if att.is_submitted %}{{ att.percentage }}% ({{ att.score_obtained }}/{{ att.max_score }}){% else %}—{% endif %}</td>
+                    <td>
+                      {% if not att.is_submitted %}
+                        <span class="lumina-badge bg-light-warning-container text-light-on-warning-container">In Progress</span>
+                      {% elif att.passed %}
+                        <span class="lumina-badge bg-light-success-container text-light-on-success-container">Passed</span>
+                      {% else %}
+                        <span class="lumina-badge bg-light-error-container text-light-on-error-container">Did Not Pass</span>
+                      {% endif %}
+                    </td>
+                    <td class="font-body text-body-sm text-light-on-surface-muted">{{ att.submitted_at|date:"M d, Y H:i"|default:"Not submitted" }}</td>
+                    <td class="text-right">
+                      {% if att.is_submitted %}
+                        <a href="{% url 'assessments:quiz_result' att.pk %}" class="font-label text-label-sm text-primary-deep hover:underline">Review</a>
+                      {% else %}
+                        <a href="{% url 'assessments:quiz_take' att.pk %}" class="font-label text-label-sm text-primary-deep hover:underline">Resume</a>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="font-body text-body-sm text-light-on-surface-muted py-4">You have not attempted this quiz yet.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- Action Panel -->
+    <aside class="lg:col-span-4 lumina-card p-gutter-lg flex flex-col gap-4 animate-enter delay-3">
+      <h3 class="font-headline text-title-md text-primary-navy">Start Assessment</h3>
+      {% if quiz.available_from or quiz.available_until %}
+        <div class="p-3 rounded-md bg-light-surface border border-light-outline text-body-sm flex flex-col gap-1">
+          {% if quiz.available_from %}<p><strong class="text-primary-navy">Opens:</strong> {{ quiz.available_from|date:"M d, Y H:i" }}</p>{% endif %}
+          {% if quiz.available_until %}<p><strong class="text-primary-navy">Closes:</strong> {{ quiz.available_until|date:"M d, Y H:i" }}</p>{% endif %}
+        </div>
+      {% endif %}
+
+      {% if open_attempt %}
+        <a href="{% url 'assessments:quiz_take' open_attempt.pk %}" class="lumina-btn-primary w-full py-3 text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>
+          <span>Resume Attempt #{{ open_attempt.attempt_number }}</span>
+        </a>
+      {% elif can_start %}
+        <form method="post" action="{% url 'assessments:quiz_start' quiz.pk %}" data-loading-form>
+          {% csrf_token %}
+          <button type="submit" data-loading-text="Starting quiz..." class="lumina-btn-primary w-full py-3 text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>
+            <span>Start Quiz</span>
+          </button>
+        </form>
+      {% elif question_count == 0 %}
+        <div class="p-3 rounded-md bg-light-warning-container text-light-on-warning-container text-body-sm">
+          This quiz has no questions yet and cannot be started.
+        </div>
+      {% elif not is_available %}
+        <div class="p-3 rounded-md bg-light-error-container text-light-on-error-container text-body-sm">
+          This quiz is outside its availability window.
+        </div>
+      {% else %}
+        <div class="p-3 rounded-md bg-light-surface border border-light-outline text-light-on-surface-muted text-body-sm">
+          Maximum allowed attempts ({{ quiz.max_attempts }}) reached.
+        </div>
+      {% endif %}
+
+      <a href="{% url 'enrollments:lesson_player' quiz.course.slug %}" class="lumina-btn-secondary w-full py-2.5 text-label-md">Back to Course</a>
+    </aside>
+  </div>
+</div>
+{% endblock %}

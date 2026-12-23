@@ -1,0 +1,51 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Submission Oversight — Admin Console — Lumina LMS{% endblock %}
+{% block page_heading %}Submissions{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-gutter-lg lumina-page-enter">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 animate-enter delay-1">
+    <div>
+      <h2 class="font-display text-headline-lg text-primary-navy">All Submissions</h2>
+      <p class="font-body text-body-md text-light-on-surface-muted">Review grading status platform-wide. Grading reuses the existing secure grading workflow.</p>
+    </div>
+    <form method="get" class="flex flex-wrap gap-2">
+      <input type="search" name="q" value="{{ search_query }}" placeholder="Search student or assignment..." class="lumina-input w-56">
+      <select name="status" class="lumina-input">
+        <option value="">All Status</option>
+        <option value="SUBMITTED" {% if status_filter == 'SUBMITTED' %}selected{% endif %}>Submitted</option>
+        <option value="GRADED" {% if status_filter == 'GRADED' %}selected{% endif %}>Graded</option>
+        <option value="RESUBMIT_REQ" {% if status_filter == 'RESUBMIT_REQ' %}selected{% endif %}>Resubmit</option>
+      </select>
+      <button type="submit" class="lumina-btn-primary px-4 text-label-md">Filter</button>
+    </form>
+  </div>
+
+  {% if page_obj.object_list %}
+    <div class="lumina-card overflow-hidden animate-enter delay-2">
+      <div class="overflow-x-auto">
+        <table class="lumina-table">
+          <thead><tr><th>Student</th><th>Assignment</th><th>Course</th><th>Score</th><th>Status</th><th class="text-right">Action</th></tr></thead>
+          <tbody>
+            {% for sub in page_obj.object_list %}
+              <tr class="instructor-row-hover">
+                <td class="font-label text-label-md text-primary-navy">{{ sub.student.get_full_name|default:sub.student.username }}</td>
+                <td class="font-body text-body-sm">{{ sub.assignment.title }}</td>
+                <td class="font-mono text-mono-sm text-light-on-surface-muted">{{ sub.assignment.course.course_code }}</td>
+                <td class="font-mono text-mono-sm tabular-nums">{% if sub.marks_obtained is not None %}{{ sub.marks_obtained }} / {{ sub.assignment.max_marks }}{% else %}—{% endif %}</td>
+                <td><span class="lumina-badge bg-light-primary-container text-light-on-primary-container">{{ sub.get_status_display }}</span></td>
+                <td class="text-right"><a href="{% url 'instructor:submission_grade' sub.pk %}" class="lumina-btn-primary px-3 py-1.5 text-label-sm">Review</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% include 'partials/_pagination.html' with page_obj=page_obj query_string=query_string %}
+  {% else %}
+    {% url 'admin_portal:submission_list' as s_url %}
+    {% include 'partials/_empty_state.html' with icon='grading' title='No Submissions Yet' message='Student assignment submissions will appear here automatically.' cta_url=s_url cta_label='Refresh' %}
+  {% endif %}
+</div>
+{% endblock %}

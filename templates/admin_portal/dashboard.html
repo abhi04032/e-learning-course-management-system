@@ -1,0 +1,219 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Admin Console — Lumina LMS{% endblock %}
+{% block page_heading %}Platform Administration{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-section lumina-page-enter">
+  <!-- Hero Banner -->
+  <section class="auth-hero-mesh relative overflow-hidden rounded-lg p-gutter-lg sm:p-gutter-xl text-white shadow-md animate-enter delay-1">
+    <div class="hero-ambient absolute -top-20 -right-16 w-80 h-80 rounded-full bg-primary-blue/25 blur-3xl pointer-events-none" aria-hidden="true"></div>
+    <div class="hero-ambient absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-accent-teal/20 blur-3xl pointer-events-none" aria-hidden="true"></div>
+
+    <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-lg">
+      <div class="flex flex-col gap-3 max-w-2xl">
+        <span class="inline-flex w-fit items-center gap-2 px-3 py-1 rounded-full bg-teal-deep text-white font-label text-label-sm">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">shield</span>
+          <span>Live Platform Oversight</span>
+        </span>
+        <h2 class="font-display text-display-lg-mobile sm:text-display-lg text-white">Welcome back, {{ user.first_name|default:user.username }}.</h2>
+        <p class="font-body text-body-lg text-white/80">Oversee users, categories, courses, enrollments, quizzes, and submissions across Lumina LMS using live database records.</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a href="{% url 'analytics:dashboard' %}" class="lumina-btn-primary px-5 py-2.5 text-label-md">Analytics</a>
+        <a href="{% url 'reports_excel:report_center' %}" class="px-4 py-2.5 rounded-md bg-white/15 border border-white/20 text-white font-label text-label-md hover:bg-white/25 transition-colors">Excel Reports</a>
+        <a href="{% url 'admin_portal:user_list' %}" class="px-4 py-2.5 rounded-md bg-white/10 border border-white/20 text-white font-label text-label-md hover:bg-white/20 transition-colors">Manage Users</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 Live KPI Statistic Cards (2 rows of 4) -->
+  <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-lg animate-enter delay-2" aria-label="Platform Statistics">
+    <article class="lumina-card lumina-card-interactive p-gutter-lg flex flex-col justify-between gap-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-label text-label-md text-light-on-surface-muted">Total Users</h3>
+        <span class="w-10 h-10 rounded-md bg-light-primary-container text-primary-deep flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">group</span></span>
+      </div>
+      <div class="flex items-center justify-between">
+        <p class="font-metric text-metric-xl text-primary-navy tabular-nums" data-counter="{{ user_counts.total|default:0 }}">0</p>
+        <span class="lumina-badge bg-light-success-container text-light-on-success-container tabular-nums">{{ user_counts.active|default:0 }} active</span>
+      </div>
+    </article>
+
+    <article class="lumina-card lumina-card-interactive p-gutter-lg flex flex-col justify-between gap-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-label text-label-md text-light-on-surface-muted">Students / Instructors</h3>
+        <span class="w-10 h-10 rounded-md bg-light-success-container text-teal-deep flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">badge</span></span>
+      </div>
+      <div class="flex items-center justify-between">
+        <p class="font-metric text-metric-xl text-primary-navy tabular-nums" data-counter="{{ user_counts.students|default:0 }}">0</p>
+        <span class="lumina-badge bg-light-primary-container text-light-on-primary-container tabular-nums">{{ user_counts.instructors|default:0 }} instructors</span>
+      </div>
+    </article>
+
+    <article class="lumina-card lumina-card-interactive p-gutter-lg flex flex-col justify-between gap-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-label text-label-md text-light-on-surface-muted">Total Courses</h3>
+        <span class="w-10 h-10 rounded-md bg-light-primary-container text-primary-deep flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">menu_book</span></span>
+      </div>
+      <div class="flex items-center justify-between">
+        <p class="font-metric text-metric-xl text-primary-navy tabular-nums" data-counter="{{ course_counts.total|default:0 }}">0</p>
+        <span class="lumina-badge bg-light-success-container text-light-on-success-container tabular-nums">{{ course_counts.published|default:0 }} live &middot; {{ course_counts.draft|default:0 }} draft</span>
+      </div>
+    </article>
+
+    <article class="lumina-card lumina-card-interactive p-gutter-lg flex flex-col justify-between gap-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-label text-label-md text-light-on-surface-muted">Total Enrollments</h3>
+        <span class="w-10 h-10 rounded-md bg-light-success-container text-teal-deep flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">school</span></span>
+      </div>
+      <div class="flex items-center justify-between">
+        <p class="font-metric text-metric-xl text-primary-navy tabular-nums" data-counter="{{ enrollment_counts.total|default:0 }}">0</p>
+        <span class="lumina-badge bg-light-primary-container text-light-on-primary-container tabular-nums">{{ avg_progress }}% avg</span>
+      </div>
+    </article>
+
+    <article class="lumina-card lumina-card-interactive p-gutter-lg flex flex-col justify-between gap-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-label text-label-md text-light-on-surface-muted">Categories</h3>
+        <span class="w-10 h-10 rounded-md bg-light-primary-container text-primary-deep flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">category</span></span>
+      </div>
+      <div class="flex items-center justify-between">
+        <p class="font-metric text-metric-xl text-primary-navy tabular-nums" data-counter="{{ total_categories }}">0</p>
+        <a href="{% url 'admin_portal:category_list' %}" class="font-label text-label-sm text-primary-deep hover:underline">Manage</a>
+      </div>
+    </article>
+
+    <article class="lumina-card lumina-card-interactive p-gutter-lg flex flex-col justify-between gap-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-label text-label-md text-light-on-surface-muted">Quizzes &amp; Attempts</h3>
+        <span class="w-10 h-10 rounded-md bg-light-success-container text-teal-deep flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">quiz</span></span>
+      </div>
+      <div class="flex items-center justify-between">
+        <p class="font-metric text-metric-xl text-primary-navy tabular-nums" data-counter="{{ total_quizzes }}">0</p>
+        <span class="lumina-badge bg-light-success-container text-light-on-success-container tabular-nums">{{ total_attempts }} tries</span>
+      </div>
+    </article>
+
+    <article class="lumina-card lumina-card-interactive p-gutter-lg flex flex-col justify-between gap-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-label text-label-md text-light-on-surface-muted">Assignments</h3>
+        <span class="w-10 h-10 rounded-md bg-light-primary-container text-primary-deep flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">assignment</span></span>
+      </div>
+      <div class="flex items-center justify-between">
+        <p class="font-metric text-metric-xl text-primary-navy tabular-nums" data-counter="{{ total_assignments }}">0</p>
+        <span class="lumina-badge bg-light-warning-container text-light-on-warning-container tabular-nums">{{ submission_counts.pending|default:0 }} pending</span>
+      </div>
+    </article>
+
+    <article class="lumina-card lumina-card-interactive p-gutter-lg flex flex-col justify-between gap-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-label text-label-md text-light-on-surface-muted">Avg. Quiz Score</h3>
+        <span class="w-10 h-10 rounded-md bg-light-success-container text-teal-deep flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">analytics</span></span>
+      </div>
+      <div class="flex items-center justify-between">
+        <p class="font-metric text-metric-xl text-primary-navy tabular-nums" data-counter="{{ avg_quiz_score }}" data-counter-decimals="1" data-counter-suffix="%">0.0%</p>
+        <span class="lumina-badge bg-light-success-container text-light-on-success-container tabular-nums">{{ submission_counts.graded|default:0 }} graded</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- Animated Charts + Role Distribution -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg" data-reveal>
+    <section class="lg:col-span-7 lumina-card p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-headline text-headline-sm text-primary-navy">Top Courses by Enrollment</h2>
+          <p class="font-body text-body-sm text-light-on-surface-muted">Live enrollment demand across the catalog.</p>
+        </div>
+        <a href="{% url 'admin_portal:course_list' %}" class="font-label text-label-sm text-primary-deep hover:underline">All Courses</a>
+      </div>
+      {% if course_bars %}
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 pt-2 items-end">
+          {% for bar in course_bars %}
+            <div class="flex flex-col items-center gap-2">
+              <span class="font-mono text-mono-sm text-primary-navy tabular-nums">{{ bar.count }}</span>
+              <div class="chart-bar-track w-full max-w-[56px]" title="{{ bar.title }}">
+                <div class="chart-bar-fill" data-bar-height="{{ bar.pct|floatformat:1 }}"></div>
+              </div>
+              <span class="font-mono text-[11px] text-light-on-surface-muted truncate max-w-full">{{ bar.code }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="font-body text-body-sm text-light-on-surface-muted py-10 text-center">No courses published yet.</p>
+      {% endif %}
+    </section>
+
+    <section class="lg:col-span-5 lumina-card p-gutter-lg flex flex-col gap-4">
+      <h2 class="font-headline text-headline-sm text-primary-navy">User Role Breakdown</h2>
+      <div class="flex flex-col gap-4 my-auto">
+        {% for rb in role_bars %}
+          <div>
+            <div class="flex items-center justify-between text-body-sm mb-1.5">
+              <span class="font-label text-primary-navy">{{ rb.label }}</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-muted tabular-nums">{{ rb.count }} ({{ rb.pct }}%)</span>
+            </div>
+            <div class="lumina-progress-track">
+              <div class="lumina-progress-fill" data-progress-width="{{ rb.pct|floatformat:0 }}"></div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <!-- Recent Users & Live Platform Activity -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg" data-reveal>
+    <section class="lg:col-span-7 lumina-card p-gutter-lg flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-headline text-headline-sm text-primary-navy">Newest Accounts</h2>
+        <a href="{% url 'admin_portal:user_list' %}" class="font-label text-label-sm text-primary-deep hover:underline">View All</a>
+      </div>
+      {% if recent_users %}
+        <div class="overflow-x-auto">
+          <table class="lumina-table">
+            <thead><tr><th>User</th><th>Role</th><th>Status</th><th class="text-right">Action</th></tr></thead>
+            <tbody>
+              {% for u in recent_users %}
+                <tr class="instructor-row-hover">
+                  <td>
+                    <p class="font-label text-label-md text-primary-navy">{{ u.get_full_name|default:u.username }}</p>
+                    <p class="font-body text-[12px] text-light-on-surface-muted">{{ u.email }}</p>
+                  </td>
+                  <td><span class="lumina-badge bg-light-primary-container text-light-on-primary-container">{{ u.get_role_display }}</span></td>
+                  <td>{% if u.is_active %}<span class="lumina-badge bg-light-success-container text-light-on-success-container">Active</span>{% else %}<span class="lumina-badge bg-light-error-container text-light-on-error-container">Inactive</span>{% endif %}</td>
+                  <td class="text-right"><a href="{% url 'admin_portal:user_detail' u.pk %}" class="font-label text-label-sm text-primary-deep hover:underline">Inspect</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="font-body text-body-sm text-light-on-surface-muted py-6 text-center">No accounts registered yet.</p>
+      {% endif %}
+    </section>
+
+    <section class="lg:col-span-5 lumina-card p-gutter-lg flex flex-col gap-3">
+      <h2 class="font-headline text-headline-sm text-primary-navy">Recent Platform Activity</h2>
+      {% if recent_activity %}
+        <ul class="divide-y divide-light-outline">
+          {% for item in recent_activity %}
+            <li class="py-2.5 flex items-start gap-3">
+              <span class="w-8 h-8 rounded-full {{ item.tone }} flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">{{ item.icon }}</span>
+              </span>
+              <div class="min-w-0">
+                <p class="font-body text-body-sm text-primary-navy"><strong>{{ item.actor }}</strong> {{ item.text }}</p>
+                <p class="font-body text-[11px] text-light-on-surface-muted">{{ item.meta }} &middot; {{ item.timestamp|timesince }} ago</p>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="font-body text-body-sm text-light-on-surface-muted py-6 text-center">No recent activity yet.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

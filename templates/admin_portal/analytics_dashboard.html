@@ -1,0 +1,214 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Analytics Dashboard — Admin Console — Lumina LMS{% endblock %}
+{% block page_heading %}Analytics &amp; Insights{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-section lumina-page-enter">
+  <!-- Hero Header -->
+  <section class="auth-hero-mesh relative overflow-hidden rounded-lg p-gutter-lg sm:p-gutter-xl text-white shadow-md animate-enter delay-1">
+    <div class="hero-ambient absolute -top-20 -right-16 w-80 h-80 rounded-full bg-accent-teal/20 blur-3xl pointer-events-none" aria-hidden="true"></div>
+    <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-lg">
+      <div class="flex flex-col gap-2 max-w-2xl">
+        <span class="inline-flex w-fit items-center gap-2 px-3 py-1 rounded-full bg-teal-deep text-white font-label text-label-sm">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">insights</span>
+          <span>Pandas &amp; NumPy Powered Analytics</span>
+        </span>
+        <h2 class="font-display text-display-lg-mobile sm:text-display-lg text-white">Platform Analytics</h2>
+        <p class="font-body text-body-md text-white/80">Live aggregated metrics across users, courses, enrollments, instructors, and assessments. Active scope: <strong>{{ filters.summary_label }}</strong></p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="{% url 'reports_excel:report_center' %}{% if query_string %}?{{ query_string }}{% endif %}" class="lumina-btn-primary px-5 py-2.5 text-label-md">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+          <span>Open Report Center</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {% if filters.errors %}
+    <div class="p-4 rounded-md bg-light-error-container border border-red-200 text-light-on-error-container text-body-sm lumina-error-shake" role="alert">
+      {% for err in filters.errors %}<p>{{ err }}</p>{% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Filter Bar -->
+  <form method="get" action="{% url 'analytics:dashboard' %}" class="lumina-card p-gutter-lg grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 animate-enter delay-2">
+    <div>
+      <label class="block font-label text-[11px] text-light-on-surface-muted mb-1">Start Date</label>
+      <input type="date" name="date_from" value="{{ filters.date_from|date:'Y-m-d'|default:'' }}" class="lumina-input">
+    </div>
+    <div>
+      <label class="block font-label text-[11px] text-light-on-surface-muted mb-1">End Date</label>
+      <input type="date" name="date_to" value="{{ filters.date_to|date:'Y-m-d'|default:'' }}" class="lumina-input">
+    </div>
+    <div>
+      <label class="block font-label text-[11px] text-light-on-surface-muted mb-1">Course</label>
+      <select name="course" class="lumina-input">
+        <option value="">All Courses</option>
+        {% for c in courses %}<option value="{{ c.pk }}" {% if filters.course_id == c.pk %}selected{% endif %}>{{ c.course_code }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="block font-label text-[11px] text-light-on-surface-muted mb-1">Instructor</label>
+      <select name="instructor" class="lumina-input">
+        <option value="">All Instructors</option>
+        {% for i in instructors %}<option value="{{ i.pk }}" {% if filters.instructor_id == i.pk %}selected{% endif %}>{{ i.get_full_name|default:i.username }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="block font-label text-[11px] text-light-on-surface-muted mb-1">Assessment</label>
+      <select name="assessment_type" class="lumina-input">
+        <option value="all" {% if filters.assessment_type == 'all' %}selected{% endif %}>All Types</option>
+        <option value="quiz" {% if filters.assessment_type == 'quiz' %}selected{% endif %}>Quizzes Only</option>
+        <option value="assignment" {% if filters.assessment_type == 'assignment' %}selected{% endif %}>Assignments Only</option>
+      </select>
+    </div>
+    <div class="flex items-end gap-2">
+      <button type="submit" class="lumina-btn-primary px-4 py-2.5 text-label-md flex-1">Apply</button>
+      <a href="{% url 'analytics:dashboard' %}" class="lumina-btn-secondary px-3 py-2.5 text-label-md">Reset</a>
+    </div>
+  </form>
+
+  <!-- 8 Animated KPI Cards -->
+  <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-lg animate-enter delay-3">
+    <article class="lumina-card lumina-card-interactive p-gutter-lg flex flex-col gap-2">
+      <span class="font-label text-label-sm text-light-on-surface-muted">Users (Active / Inactive)</span>
+      <p class="font-metric text-metric-xl text-primary-navy tabular-nums" data-counter="{{ overview.total_users }}">0</p>
+      <span class="font-mono text-[12px] text-teal-deep">{{ overview.active_users }} active &middot; {{ overview.inactive_users }} inactive</span>
+    </article>
+    <article class="lumina-card lumina-card-interactive p-gutter-lg flex flex-col gap-2">
+      <span class="font-label text-label-sm text-light-on-surface-muted">Courses (Live / Draft)</span>
+      <p class="font-metric text-metric-xl text-primary-navy tabular-nums" data-counter="{{ overview.total_courses }}">0</p>
+      <span class="font-mono text-[12px] text-primary-deep">{{ overview.published_courses }} published &middot; {{ overview.draft_courses }} draft</span>
+    </article>
+    <article class="lumina-card lumina-card-interactive p-gutter-lg flex flex-col gap-2">
+      <span class="font-label text-label-sm text-light-on-surface-muted">Completion Rate</span>
+      <p class="font-metric text-metric-xl text-primary-navy tabular-nums" data-counter="{{ overview.completion_rate }}" data-counter-decimals="1" data-counter-suffix="%">0.0%</p>
+      <span class="font-mono text-[12px] text-light-on-surface-muted">{{ overview.completed_enrollments }} / {{ overview.total_enrollments }} enrollments</span>
+    </article>
+    <article class="lumina-card lumina-card-interactive p-gutter-lg flex flex-col gap-2">
+      <span class="font-label text-label-sm text-light-on-surface-muted">Avg. Quiz Score</span>
+      <p class="font-metric text-metric-xl text-primary-navy tabular-nums" data-counter="{{ overview.avg_quiz_score }}" data-counter-decimals="1" data-counter-suffix="%">0.0%</p>
+      <span class="font-mono text-[12px] text-teal-deep">{{ overview.quiz_pass_rate }}% pass &middot; {{ overview.quiz_attempts_count }} tries</span>
+    </article>
+  </section>
+
+  <!-- Enrollment Trends + Course Popularity Charts -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg" data-reveal>
+    <section class="lg:col-span-6 lumina-card p-gutter-lg flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-headline text-headline-sm text-primary-navy">Monthly Enrollment Trends</h3>
+          <p class="font-body text-body-sm text-light-on-surface-muted">Grouped via Pandas Period aggregation.</p>
+        </div>
+        <a href="{% url 'reports_excel:download' 'platform_overview' %}{% if query_string %}?{{ query_string }}{% endif %}" class="font-label text-label-sm text-primary-deep hover:underline">Export .xlsx</a>
+      </div>
+      {% if trend_records %}
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-3 pt-2 items-end">
+          {% for t in trend_records %}
+            <div class="flex flex-col items-center gap-1.5">
+              <span class="font-mono text-mono-sm text-primary-navy tabular-nums">{{ t.Enrollments }}</span>
+              <div class="chart-bar-track w-full max-w-[48px]"><div class="chart-bar-fill" data-bar-height="{{ t.bar_pct }}"></div></div>
+              <span class="font-mono text-[11px] text-light-on-surface-muted">{{ t.Month }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="font-body text-body-sm text-light-on-surface-muted py-10 text-center">No enrollment records in the selected period.</p>
+      {% endif %}
+    </section>
+
+    <section class="lg:col-span-6 lumina-card p-gutter-lg flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-headline text-headline-sm text-primary-navy">Most Enrolled Courses</h3>
+          <p class="font-body text-body-sm text-light-on-surface-muted">Ranked by enrollment volume.</p>
+        </div>
+        <a href="{% url 'reports_excel:download' 'course_performance' %}{% if query_string %}?{{ query_string }}{% endif %}" class="font-label text-label-sm text-primary-deep hover:underline">Export .xlsx</a>
+      </div>
+      {% if most_enrolled %}
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 pt-2 items-end">
+          {% for c in most_enrolled %}
+            <div class="flex flex-col items-center gap-1.5">
+              <span class="font-mono text-mono-sm text-primary-navy tabular-nums">{{ c.Enrollments }}</span>
+              <div class="chart-bar-track w-full max-w-[48px]" title="{% for k, v in c.items %}{% if k == 'Course Title' %}{{ v }}{% endif %}{% endfor %}"><div class="chart-bar-fill" data-bar-height="{{ c.bar_pct }}"></div></div>
+              <span class="font-mono text-[11px] text-light-on-surface-muted truncate max-w-full">{% for k, v in c.items %}{% if k == 'Course Code' %}{{ v }}{% endif %}{% endfor %}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="font-body text-body-sm text-light-on-surface-muted py-10 text-center">No course data available for current filters.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <!-- Student & Instructor Summary Tables -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg" data-reveal>
+    <section class="lg:col-span-7 lumina-card p-gutter-lg flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-headline text-headline-sm text-primary-navy">Student Performance (Top 15)</h3>
+        <a href="{% url 'reports_excel:download' 'student_performance' %}{% if query_string %}?{{ query_string }}{% endif %}" class="lumina-btn-secondary px-3 py-1.5 text-label-sm">Export Excel</a>
+      </div>
+      <p class="font-mono text-[12px] text-light-on-surface-muted">NumPy stats — Mean: {{ student_stats.mean }}% &middot; Median: {{ student_stats.median }}% &middot; Std Dev: {{ student_stats.std }}%</p>
+      {% if student_records %}
+        <div class="overflow-x-auto">
+          <table class="lumina-table">
+            <thead><tr><th>Student</th><th>Courses</th><th>Avg Progress</th><th>Avg Quiz</th><th>Submissions</th></tr></thead>
+            <tbody>
+              {% for row in student_records %}
+                <tr class="instructor-row-hover">
+                  <td class="font-label text-label-md text-primary-navy">{% for k, v in row.items %}{% if k == 'Student Name' %}{{ v }}{% endif %}{% endfor %}</td>
+                  <td class="font-mono text-mono-sm tabular-nums">{% for k, v in row.items %}{% if k == 'Enrolled Courses' %}{{ v }}{% endif %}{% endfor %}</td>
+                  <td class="font-mono text-mono-sm tabular-nums text-teal-deep">{% for k, v in row.items %}{% if k == 'Avg Progress (%)' %}{{ v }}%{% endif %}{% endfor %}</td>
+                  <td class="font-mono text-mono-sm tabular-nums">{% for k, v in row.items %}{% if k == 'Avg Quiz Score (%)' %}{{ v }}%{% endif %}{% endfor %}</td>
+                  <td class="font-mono text-mono-sm tabular-nums">{% for k, v in row.items %}{% if k == 'Assignment Submissions' %}{{ v }}{% endif %}{% endfor %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="font-body text-body-sm text-light-on-surface-muted py-6 text-center">No student records match current filters.</p>
+      {% endif %}
+    </section>
+
+    <section class="lg:col-span-5 lumina-card p-gutter-lg flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-headline text-headline-sm text-primary-navy">Instructor Summary</h3>
+        <a href="{% url 'reports_excel:download' 'instructor_performance' %}{% if query_string %}?{{ query_string }}{% endif %}" class="lumina-btn-secondary px-3 py-1.5 text-label-sm">Export Excel</a>
+      </div>
+      {% if instructor_records %}
+        <div class="overflow-x-auto">
+          <table class="lumina-table">
+            <thead><tr><th>Instructor</th><th>Courses</th><th>Enrollments</th><th>Avg Progress</th></tr></thead>
+            <tbody>
+              {% for row in instructor_records %}
+                <tr class="instructor-row-hover">
+                  <td class="font-label text-label-md text-primary-navy">{% for k, v in row.items %}{% if k == 'Instructor Name' %}{{ v }}{% endif %}{% endfor %}</td>
+                  <td class="font-mono text-mono-sm tabular-nums">{% for k, v in row.items %}{% if k == 'Total Courses' %}{{ v }}{% endif %}{% endfor %}</td>
+                  <td class="font-mono text-mono-sm tabular-nums">{% for k, v in row.items %}{% if k == 'Total Enrollments' %}{{ v }}{% endif %}{% endfor %}</td>
+                  <td class="font-mono text-mono-sm tabular-nums text-teal-deep">{% for k, v in row.items %}{% if k == 'Avg Progress (%)' %}{{ v }}%{% endif %}{% endfor %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="font-body text-body-sm text-light-on-surface-muted py-6 text-center">No instructor records available.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <!-- Assessment Oversight Summary -->
+  <section class="lumina-card p-gutter-lg flex flex-col gap-3" data-reveal>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h3 class="font-headline text-headline-sm text-primary-navy">Assessment Activity Snapshot</h3>
+        <p class="font-body text-body-sm text-light-on-surface-muted">Quizzes: {{ overview.total_quizzes }} ({{ overview.quiz_attempts_count }} submitted attempts) &middot; Assignments: {{ overview.total_assignments }} ({{ overview.pending_submissions }} pending / {{ overview.graded_submissions }} graded)</p>
+      </div>
+      <a href="{% url 'reports_excel:download' 'assessment_report' %}{% if query_string %}?{{ query_string }}{% endif %}" class="lumina-btn-primary px-4 py-2 text-label-md">Download Assessment Workbook</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

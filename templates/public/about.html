@@ -1,0 +1,73 @@
+{% extends 'base_public.html' %}
+{% load static %}
+
+{% block title %}About Us — Lumina LMS{% endblock %}
+
+{% block content %}
+<div class="max-w-[1440px] w-full mx-auto px-4 sm:px-gutter-lg py-12 flex flex-col gap-section">
+  <!-- Intro -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center animate-enter delay-1">
+    <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+      <span class="inline-flex w-fit items-center gap-2 px-3 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">About Lumina LMS</span>
+      <h1 class="font-display text-display-lg-mobile sm:text-display-lg text-primary-navy text-balance">
+        Empowering technical mastery through structured learning.
+      </h1>
+      <p class="font-body text-body-lg text-light-on-surface-muted text-pretty">
+        Lumina LMS brings courses, modules, lessons, assessments, and progress tracking into one calm, distraction-free workspace powered by Django and MySQL.
+      </p>
+    </div>
+    <div class="lg:col-span-6">
+      <div class="rounded-lg overflow-hidden border border-light-outline shadow-md">
+        <img src="{% static 'images/stitch/lumina_01_136757f2bc96.png' %}" alt="Modern glass architectural learning space" class="w-full h-64 sm:h-80 object-cover">
+      </div>
+    </div>
+  </section>
+
+  <!-- Mission & Vision -->
+  <section class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg" data-reveal>
+    <article class="lumina-card lumina-card-interactive p-gutter-xl flex flex-col gap-3">
+      <span class="w-11 h-11 rounded-md bg-light-primary-container text-primary-deep flex items-center justify-center">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">flag</span>
+      </span>
+      <h2 class="font-headline text-headline-md text-primary-navy">Our Mission</h2>
+      <p class="font-body text-body-md text-light-on-surface-muted text-pretty">
+        Make structured engineering, data science, and technology education easy to deliver and follow through clear modules, hands-on assignments, and transparent progress tracking.
+      </p>
+    </article>
+    <article class="lumina-card lumina-card-interactive p-gutter-xl flex flex-col gap-3">
+      <span class="w-11 h-11 rounded-md bg-light-success-container text-teal-deep flex items-center justify-center">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">visibility</span>
+      </span>
+      <h2 class="font-headline text-headline-md text-primary-navy">Our Vision</h2>
+      <p class="font-body text-body-md text-light-on-surface-muted text-pretty">
+        A learning platform where continuous growth feels focused, measurable, and rewarding for every student, instructor, and administrator.
+      </p>
+    </article>
+  </section>
+
+  <!-- Learning Philosophy & Benefits -->
+  <section class="lumina-card p-gutter-xl" data-reveal>
+    <div class="mb-gutter-lg">
+      <h2 class="font-headline text-headline-md text-primary-navy">Our Learning Philosophy</h2>
+      <p class="font-body text-body-md text-light-on-surface-muted mt-1">Three core pillars guide every course and assessment on Lumina LMS.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+      <div class="p-gutter-lg rounded-md bg-light-surface border border-light-outline lumina-card-interactive flex flex-col gap-2">
+        <span class="material-symbols-outlined text-[24px] text-primary-deep" aria-hidden="true">build</span>
+        <h3 class="font-headline text-title-md text-primary-navy">Learn by Building</h3>
+        <p class="font-body text-body-sm text-light-on-surface-muted">Courses pair concise lessons with practical assignments reviewed directly by instructors.</p>
+      </div>
+      <div class="p-gutter-lg rounded-md bg-light-surface border border-light-outline lumina-card-interactive flex flex-col gap-2">
+        <span class="material-symbols-outlined text-[24px] text-teal-deep" aria-hidden="true">insights</span>
+        <h3 class="font-headline text-title-md text-primary-navy">Measurable Momentum</h3>
+        <p class="font-body text-body-sm text-light-on-surface-muted">Centralized lesson progress and auto-graded MCQ quizzes keep learners clearly on track.</p>
+      </div>
+      <div class="p-gutter-lg rounded-md bg-light-surface border border-light-outline lumina-card-interactive flex flex-col gap-2">
+        <span class="material-symbols-outlined text-[24px] text-primary-deep" aria-hidden="true">verified_user</span>
+        <h3 class="font-headline text-title-md text-primary-navy">Structured Feedback</h3>
+        <p class="font-body text-body-sm text-light-on-surface-muted">Clear rubrics, marks validation, and preserved score snapshots support fair academic evaluation.</p>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

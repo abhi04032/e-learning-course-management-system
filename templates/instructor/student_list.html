@@ -1,0 +1,95 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Student Enrollments — Instructor Studio — Lumina LMS{% endblock %}
+{% block page_heading %}Student Enrollments{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-gutter-lg lumina-page-enter">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md animate-enter delay-1">
+    <div>
+      <h2 class="font-display text-headline-lg text-primary-navy">Enrolled Students</h2>
+      <p class="font-body text-body-md text-light-on-surface-muted mt-1">Monitor learner progress across courses you teach.</p>
+    </div>
+    <span class="font-mono text-mono-sm text-light-on-surface-muted tabular-nums">{{ total_results }} enrollment{{ total_results|pluralize }}</span>
+  </div>
+
+  <!-- Search & Filters -->
+  <form method="get" action="{% url 'instructor:student_list' %}" class="lumina-card p-gutter-md grid grid-cols-1 sm:grid-cols-4 gap-3 animate-enter delay-2">
+    <input type="search" name="q" value="{{ search_query }}" placeholder="Search student or course..." class="lumina-input sm:col-span-2">
+    <select name="course" class="lumina-input">
+      <option value="">All My Courses</option>
+      {% for c in courses %}
+        <option value="{{ c.pk }}" {% if course_filter == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.course_code }} — {{ c.title }}</option>
+      {% endfor %}
+    </select>
+    <div class="flex gap-2">
+      <select name="status" class="lumina-input flex-1">
+        <option value="">All Status</option>
+        <option value="ACTIVE" {% if status_filter == 'ACTIVE' %}selected{% endif %}>Active</option>
+        <option value="COMPLETED" {% if status_filter == 'COMPLETED' %}selected{% endif %}>Completed</option>
+        <option value="DROPPED" {% if status_filter == 'DROPPED' %}selected{% endif %}>Dropped</option>
+      </select>
+      <button type="submit" class="lumina-btn-primary px-4 text-label-md">Filter</button>
+    </div>
+  </form>
+
+  {% if page_obj.object_list %}
+    <div class="lumina-card overflow-hidden animate-enter delay-3">
+      <div class="overflow-x-auto">
+        <table class="lumina-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Course</th>
+              <th>Progress</th>
+              <th class="hidden md:table-cell">Completed Lessons</th>
+              <th>Status</th>
+              <th class="text-right">Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for enr in page_obj.object_list %}
+              <tr class="instructor-row-hover">
+                <td>
+                  <p class="font-label text-label-md text-primary-navy">{{ enr.student.get_full_name|default:enr.student.username }}</p>
+                  <p class="font-body text-[12px] text-light-on-surface-muted">{{ enr.student.email }}</p>
+                </td>
+                <td class="font-body text-body-sm text-light-on-surface">
+                  <span class="font-mono text-[12px] text-primary-deep">{{ enr.course.course_code }}</span> {{ enr.course.title }}
+                </td>
+                <td class="min-w-[140px]">
+                  <div class="flex items-center justify-between text-[12px] mb-1">
+                    <span class="font-mono text-primary-navy tabular-nums">{{ enr.progress_percent|floatformat:0 }}%</span>
+                  </div>
+                  <div class="lumina-progress-track">
+                    <div class="lumina-progress-fill" data-progress-width="{{ enr.progress_percent|floatformat:0 }}"></div>
+                  </div>
+                </td>
+                <td class="hidden md:table-cell font-mono text-mono-sm tabular-nums text-light-on-surface-muted">{{ enr.completed_lessons }}</td>
+                <td>
+                  {% if enr.status == 'COMPLETED' %}
+                    <span class="lumina-badge bg-light-success-container text-light-on-success-container">Completed</span>
+                  {% elif enr.status == 'DROPPED' %}
+                    <span class="lumina-badge bg-light-error-container text-light-on-error-container">Dropped</span>
+                  {% else %}
+                    <span class="lumina-badge bg-light-primary-container text-light-on-primary-container">Active</span>
+                  {% endif %}
+                </td>
+                <td class="text-right">
+                  <a href="{% url 'instructor:student_detail' enr.pk %}" class="lumina-btn-secondary px-3 py-1.5 text-label-sm">View</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% include 'partials/_pagination.html' with page_obj=page_obj query_string=query_string %}
+  {% else %}
+    <div class="animate-enter delay-3">
+      {% url 'instructor:course_list' as courses_url %}
+      {% include 'partials/_empty_state.html' with icon='group' title='No Enrolled Students Yet' message='Students who enroll in your published courses will appear here with live progress tracking.' cta_url=courses_url cta_label='View My Courses' %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+<footer class="bg-primary-navy text-white border-t border-white/10">
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-gutter-lg py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+    <div class="flex flex-col gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-md bg-gradient-to-br from-primary-blue to-accent-teal flex items-center justify-center">
+          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3L3 7.5L12 12L21 7.5L12 3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M6 10.5V16.5C6 18.5 8.686 20 12 20C15.314 20 18 18.5 18 16.5V10.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+        <span class="font-headline text-title-md text-white">Lumina LMS</span>
+      </div>
+      <p class="font-body text-body-sm text-white/70">Structured online course management, progress tracking, quizzes, and instructor-guided assessments.</p>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <span class="font-label text-label-md text-white">Platform</span>
+      <a href="{% url 'core:home' %}" class="font-body text-body-sm text-white/70 hover:text-white transition-colors">Home</a>
+      <a href="{% url 'courses:catalog' %}" class="font-body text-body-sm text-white/70 hover:text-white transition-colors">Course Catalog</a>
+      <a href="{% url 'core:about' %}" class="font-body text-body-sm text-white/70 hover:text-white transition-colors">About Us</a>
+      <a href="{% url 'core:contact' %}" class="font-body text-body-sm text-white/70 hover:text-white transition-colors">Contact &amp; FAQ</a>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <span class="font-label text-label-md text-white">Learning Paths</span>
+      <a href="{% url 'courses:catalog' %}?level=BEGINNER" class="font-body text-body-sm text-white/70 hover:text-white transition-colors">Beginner Courses</a>
+      <a href="{% url 'courses:catalog' %}?level=INTERMEDIATE" class="font-body text-body-sm text-white/70 hover:text-white transition-colors">Intermediate Courses</a>
+      <a href="{% url 'courses:catalog' %}?level=ADVANCED" class="font-body text-body-sm text-white/70 hover:text-white transition-colors">Advanced Courses</a>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <span class="font-label text-label-md text-white">Contact</span>
+      <span class="font-body text-body-sm text-white/70">hello@lumina.edu</span>
+      <span class="font-body text-body-sm text-white/70">548 Market St, San Francisco, CA</span>
+    </div>
+  </div>
+  <div class="border-t border-white/10">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-gutter-lg py-4 flex flex-wrap items-center justify-between gap-2 text-body-sm text-white/60">
+      <span>&copy; 2026 Lumina LMS. All rights reserved.</span>
+      <span>Built with Django &amp; MySQL</span>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,602 @@
+/* ==============================================================================
+   Lumina LMS Design System — Shared Stylesheet
+   Source: design_reference/stitch_saas_e_learning_student_dashboard/lumina_lms_design_system.md
+   ============================================================================== */
+
+:root {
+  /* Core Brand Palette */
+  --lumina-navy: #14213D;
+  --lumina-blue: #3B82F6;
+  --lumina-blue-deep: #005AC2;
+  --lumina-teal: #14B8A6;
+  --lumina-teal-deep: #006B5F;
+
+  /* Surfaces & Typography */
+  --lumina-bg: #F8FAFC;
+  --lumina-white: #FFFFFF;
+  --lumina-text: #0F172A;
+  --lumina-text-muted: #64748B;
+  --lumina-border: #E2E8F0;
+
+  /* Tints & Semantic States */
+  --lumina-primary-tint: #EDF0FF;
+  --lumina-teal-tint: #E6FAF7;
+  --lumina-warning: #B45309;
+  --lumina-warning-bg: #FEF3C7;
+  --lumina-error: #BA1A1A;
+  --lumina-error-bg: #FFEDEA;
+
+  /* Elevation */
+  --lumina-shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(20, 33, 61, 0.04);
+  --lumina-shadow-hover: 0 12px 28px rgba(20, 33, 61, 0.10);
+
+  /* Radii */
+  --lumina-radius-sm: 6px;
+  --lumina-radius-default: 8px;
+  --lumina-radius-md: 12px;
+  --lumina-radius-lg: 16px;
+  --lumina-radius-xl: 20px;
+
+  /* Motion */
+  --lumina-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --lumina-ease-state: cubic-bezier(0.4, 0, 0.2, 1);
+  --lumina-dur-state: 150ms;
+  --lumina-dur-hover: 220ms;
+  --lumina-dur-enter: 420ms;
+}
+
+/* Material Symbols normalization */
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ==============================================================================
+   Keyframe Animations
+   ============================================================================== */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes subtleGradientShift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(14px, -10px, 0) scale(1.05);
+  }
+}
+
+@keyframes bellRing {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(14deg); }
+  40% { transform: rotate(-12deg); }
+  60% { transform: rotate(8deg); }
+  80% { transform: rotate(-6deg); }
+}
+
+@keyframes skeletonShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes toastSlideOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.97);
+  }
+}
+
+@keyframes modalScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes lessonPulse {
+  0% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.45); }
+  100% { box-shadow: 0 0 0 12px rgba(20, 184, 166, 0); }
+}
+
+/* Entrance & ambient motion utilities */
+.animate-enter {
+  animation: fadeSlideUp var(--lumina-dur-enter) var(--lumina-ease-enter) both;
+}
+.delay-1 { animation-delay: 50ms; }
+.delay-2 { animation-delay: 120ms; }
+.delay-3 { animation-delay: 180ms; }
+.delay-4 { animation-delay: 240ms; }
+.delay-5 { animation-delay: 300ms; }
+
+.hero-ambient {
+  animation: subtleGradientShift 12s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Scroll reveal (JS activates via IntersectionObserver) */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 460ms var(--lumina-ease-enter), transform 460ms var(--lumina-ease-enter);
+}
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==============================================================================
+   Reusable Lumina Components
+   ============================================================================== */
+.lumina-card {
+  background-color: var(--lumina-white);
+  border: 1px solid var(--lumina-border);
+  border-radius: var(--lumina-radius-lg);
+  box-shadow: var(--lumina-shadow-card);
+}
+
+.lumina-card-interactive {
+  transition: transform var(--lumina-dur-hover) var(--lumina-ease-enter),
+              box-shadow var(--lumina-dur-hover) var(--lumina-ease-enter),
+              border-color var(--lumina-dur-state) var(--lumina-ease-state);
+}
+.lumina-card-interactive:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--lumina-shadow-hover);
+  border-color: #CBD5E1;
+}
+
+.lumina-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-image: linear-gradient(90deg, var(--lumina-blue-deep), var(--lumina-teal-deep));
+  color: #FFFFFF;
+  border-radius: var(--lumina-radius-md);
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 90, 194, 0.18);
+  transition: transform var(--lumina-dur-state) var(--lumina-ease-state),
+              opacity var(--lumina-dur-state) var(--lumina-ease-state),
+              box-shadow var(--lumina-dur-state) var(--lumina-ease-state);
+}
+.lumina-btn-primary:hover {
+  opacity: 0.96;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(0, 90, 194, 0.24);
+}
+.lumina-btn-primary:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.lumina-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--lumina-white);
+  color: var(--lumina-navy);
+  border: 1px solid var(--lumina-border);
+  border-radius: var(--lumina-radius-md);
+  font-weight: 600;
+  transition: background-color var(--lumina-dur-state) var(--lumina-ease-state),
+              border-color var(--lumina-dur-state) var(--lumina-ease-state),
+              transform var(--lumina-dur-state) var(--lumina-ease-state);
+}
+.lumina-btn-secondary:hover {
+  background-color: var(--lumina-primary-tint);
+  border-color: #CBD5E1;
+}
+
+.lumina-input {
+  width: 100%;
+  border-radius: var(--lumina-radius-md);
+  border: 1px solid var(--lumina-border);
+  background-color: var(--lumina-bg);
+  color: var(--lumina-text);
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+  transition: border-color var(--lumina-dur-state) var(--lumina-ease-state),
+              background-color var(--lumina-dur-state) var(--lumina-ease-state),
+              box-shadow var(--lumina-dur-state) var(--lumina-ease-state);
+}
+.lumina-input:focus {
+  outline: none;
+  background-color: var(--lumina-white);
+  border-color: var(--lumina-blue);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+}
+
+.lumina-input-error {
+  border-color: var(--lumina-error);
+  background-color: var(--lumina-error-bg);
+}
+
+.lumina-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  font-size: 0.75rem;
+  line-height: 1;
+  padding: 0.375rem 0.75rem;
+}
+
+/* Progress bar */
+.lumina-progress-track {
+  height: 8px;
+  width: 100%;
+  background-color: var(--lumina-border);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+.lumina-progress-fill {
+  height: 100%;
+  width: 0%;
+  background-image: linear-gradient(90deg, var(--lumina-blue), var(--lumina-teal));
+  border-radius: 9999px;
+  transition: width 700ms var(--lumina-ease-enter);
+}
+
+/* Loading skeleton */
+.lumina-skeleton {
+  background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.4s ease-in-out infinite;
+  border-radius: var(--lumina-radius-default);
+}
+
+/* Toast notifications */
+.lumina-toast {
+  animation: toastSlideIn 260ms var(--lumina-ease-enter) both;
+}
+.lumina-toast.is-leaving {
+  animation: toastSlideOut 180ms ease-in both;
+}
+
+/* Modal dialog */
+.lumina-modal-panel {
+  animation: modalScaleIn 220ms var(--lumina-ease-enter) both;
+}
+
+/* Sidebar drawer */
+.lumina-sidebar-drawer {
+  transition: transform 260ms var(--lumina-ease-enter);
+}
+
+/* Accordion chevron rotation */
+details > summary .lumina-chevron {
+  transition: transform 200ms var(--lumina-ease-state);
+}
+details[open] > summary .lumina-chevron {
+  transform: rotate(180deg);
+}
+
+/* Mobile menu panel transition */
+.lumina-mobile-panel {
+  transition: opacity 200ms var(--lumina-ease-state), transform 200ms var(--lumina-ease-enter);
+}
+.lumina-mobile-panel.is-open {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Tables */
+.lumina-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.lumina-table thead th {
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--lumina-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--lumina-border);
+  background-color: var(--lumina-bg);
+}
+.lumina-table tbody td {
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid var(--lumina-border);
+  font-size: 0.875rem;
+  color: var(--lumina-text);
+}
+.lumina-table tbody tr:hover {
+  background-color: #F1F5F9;
+}
+
+/* Quiz/lesson completion feedback utility */
+.lumina-complete-pulse {
+  animation: lessonPulse 650ms var(--lumina-ease-enter);
+}
+
+/* ==============================================================================
+   Stage 3 — Premium Auth, Profile & Global Micro-Interactions
+   ============================================================================== */
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes authGradientFlow {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes authErrorShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+
+@keyframes spinnerRotate {
+  to { transform: rotate(360deg); }
+}
+
+.lumina-page-enter {
+  animation: pageFadeIn 380ms var(--lumina-ease-enter) both;
+}
+
+.auth-hero-mesh {
+  background: linear-gradient(-45deg, #0F1A31, #14213D, #0E3A5C, #005C52);
+  background-size: 300% 300%;
+  animation: authGradientFlow 16s ease infinite;
+}
+
+.lumina-auth-card {
+  transition: transform 280ms var(--lumina-ease-enter), box-shadow 280ms var(--lumina-ease-enter);
+}
+
+.lumina-error-shake {
+  animation: authErrorShake 360ms var(--lumina-ease-state);
+}
+
+.lumina-field-group:focus-within .lumina-field-icon {
+  color: var(--lumina-blue);
+  transform: scale(1.06);
+}
+.lumina-field-icon {
+  transition: color var(--lumina-dur-state) var(--lumina-ease-state),
+              transform var(--lumina-dur-state) var(--lumina-ease-state);
+}
+
+.lumina-pw-toggle {
+  transition: color var(--lumina-dur-state) var(--lumina-ease-state),
+              transform var(--lumina-dur-state) var(--lumina-ease-state);
+}
+.lumina-pw-toggle:hover {
+  color: var(--lumina-navy);
+  transform: scale(1.08);
+}
+.lumina-pw-toggle:active {
+  transform: scale(0.94);
+}
+
+.lumina-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #FFFFFF;
+  border-radius: 9999px;
+  animation: spinnerRotate 700ms linear infinite;
+}
+
+.lumina-strength-bar {
+  height: 5px;
+  border-radius: 9999px;
+  transition: width 300ms var(--lumina-ease-enter), background-color 240ms var(--lumina-ease-state);
+}
+
+.lumina-tab-link {
+  position: relative;
+  transition: color var(--lumina-dur-state) var(--lumina-ease-state),
+              background-color var(--lumina-dur-state) var(--lumina-ease-state);
+}
+
+/* ==============================================================================
+   Stage 5 — Interactive Quiz Runner, Timer & Assignment States
+   ============================================================================== */
+@keyframes questionEnter {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes timerPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+@keyframes scorePopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.quiz-question-panel {
+  display: none;
+}
+.quiz-question-panel.is-active {
+  display: block;
+  animation: questionEnter 280ms var(--lumina-ease-enter) both;
+}
+
+.quiz-option-card {
+  transition: border-color var(--lumina-dur-state) var(--lumina-ease-state),
+              background-color var(--lumina-dur-state) var(--lumina-ease-state),
+              transform var(--lumina-dur-state) var(--lumina-ease-state),
+              box-shadow var(--lumina-dur-state) var(--lumina-ease-state);
+}
+.quiz-option-card:hover {
+  border-color: var(--lumina-blue);
+  background-color: var(--lumina-primary-tint);
+  transform: translateY(-1px);
+}
+.quiz-option-input:checked + .quiz-option-card {
+  border-color: var(--lumina-blue-deep);
+  background-color: var(--lumina-primary-tint);
+  box-shadow: 0 0 0 2px rgba(0, 90, 194, 0.22);
+}
+
+.quiz-nav-pill {
+  transition: background-color var(--lumina-dur-state) var(--lumina-ease-state),
+              border-color var(--lumina-dur-state) var(--lumina-ease-state),
+              color var(--lumina-dur-state) var(--lumina-ease-state),
+              transform var(--lumina-dur-state) var(--lumina-ease-state);
+}
+.quiz-nav-pill:hover {
+  transform: translateY(-1px);
+}
+.quiz-nav-pill.is-answered {
+  background-color: var(--lumina-teal-tint);
+  border-color: var(--lumina-teal);
+  color: var(--lumina-teal-deep);
+}
+.quiz-nav-pill.is-current {
+  background-color: var(--lumina-navy);
+  border-color: var(--lumina-navy);
+  color: #FFFFFF;
+}
+
+.timer-warning {
+  background-color: var(--lumina-error-bg) !important;
+  color: var(--lumina-error) !important;
+  border-color: #FCA5A5 !important;
+  animation: timerPulse 1s ease-in-out infinite;
+}
+
+.result-score-badge {
+  animation: scorePopIn 420ms var(--lumina-ease-enter) both;
+}
+
+/* ==============================================================================
+   Stage 6 — Instructor Portal Charts, Tables & Quick Actions
+   ============================================================================== */
+.chart-bar-track {
+  position: relative;
+  height: 180px;
+  border-radius: 10px 10px 4px 4px;
+  background-color: var(--lumina-bg);
+  border: 1px solid var(--lumina-border);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.chart-bar-fill {
+  width: 100%;
+  height: 0%;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(180deg, var(--lumina-blue) 0%, var(--lumina-teal) 100%);
+  transition: height 750ms var(--lumina-ease-enter), opacity var(--lumina-dur-state) ease;
+}
+
+.chart-bar-fill:hover {
+  opacity: 0.9;
+}
+
+.instructor-row-hover {
+  transition: background-color var(--lumina-dur-state) var(--lumina-ease-state);
+}
+.instructor-row-hover:hover {
+  background-color: rgba(237, 240, 255, 0.45);
+}
+
+/* ==============================================================================
+   Reduced-Motion Accessibility
+   ============================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .animate-enter,
+  .hero-ambient,
+  .lumina-skeleton,
+  .lumina-toast,
+  .lumina-modal-panel,
+  .lumina-complete-pulse,
+  .lumina-page-enter,
+  .auth-hero-mesh,
+  .lumina-error-shake,
+  .lumina-spinner,
+  .quiz-question-panel.is-active,
+  .timer-warning,
+  .result-score-badge {
+    animation: none !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .lumina-card-interactive,
+  .lumina-btn-primary,
+  .lumina-btn-secondary,
+  .lumina-progress-fill,
+  .lumina-sidebar-drawer,
+  .lumina-field-icon,
+  .lumina-pw-toggle,
+  .lumina-strength-bar,
+  .lumina-tab-link,
+  .quiz-option-card,
+  .quiz-nav-pill,
+  .chart-bar-fill,
+  .instructor-row-hover,
+  details > summary .lumina-chevron {
+    transition: none !important;
+  }
+}

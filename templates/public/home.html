@@ -1,0 +1,178 @@
+{% extends 'base_public.html' %}
+{% load static %}
+
+{% block title %}Lumina LMS — Learn Today. Lead Tomorrow.{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="relative overflow-hidden bg-primary-navy text-white py-12 sm:py-16 lg:py-20">
+  <div class="hero-ambient absolute -top-24 -right-16 w-96 h-96 rounded-full bg-primary-blue/25 blur-3xl pointer-events-none" aria-hidden="true"></div>
+  <div class="hero-ambient absolute -bottom-24 left-1/4 w-80 h-80 rounded-full bg-accent-teal/20 blur-3xl pointer-events-none" aria-hidden="true"></div>
+
+  <div class="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-gutter-lg grid grid-cols-1 lg:grid-cols-12 items-center gap-gutter-xl">
+    <div class="lg:col-span-6 flex flex-col items-start gap-gutter-md animate-enter delay-1">
+      <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-deep text-white font-label text-label-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
+        <span>Next-Gen EdTech Platform</span>
+      </span>
+      <h1 class="font-display text-display-lg-mobile sm:text-display-lg text-white text-balance">
+        Learn Today. Lead Tomorrow.
+      </h1>
+      <p class="font-body text-body-lg text-white/80 max-w-prose text-pretty">
+        Master software engineering, data science, and modern technology through structured modules, interactive quizzes, and instructor-reviewed assignments.
+      </p>
+      <div class="flex flex-wrap items-center gap-3 pt-2">
+        <a href="{% url 'courses:catalog' %}" class="lumina-btn-primary px-5 py-3 text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">explore</span>
+          <span>Explore Courses</span>
+        </a>
+        <a href="{% url 'core:about' %}" class="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-white/10 border border-white/15 text-white font-label text-label-lg hover:bg-white/15 transition-colors">
+          <span>Learn More</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="lg:col-span-6 animate-enter delay-2">
+      <div class="rounded-lg overflow-hidden border border-white/15 shadow-xl">
+        <img src="{% static 'images/stitch/lumina_08_e437114c5c3e.png' %}" alt="Lumina LMS interactive learning platform preview" class="w-full h-64 sm:h-80 object-cover">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Popular Courses (Live Database Query) -->
+<section class="max-w-[1440px] mx-auto px-4 sm:px-gutter-lg py-12 sm:py-16" data-reveal>
+  <div class="flex flex-wrap items-end justify-between gap-gutter-sm mb-gutter-lg">
+    <div>
+      <h2 class="font-headline text-headline-lg text-primary-navy">Popular Courses</h2>
+      <p class="font-body text-body-md text-light-on-surface-muted">Published programs structured into modules, lessons, and hands-on assessments.</p>
+    </div>
+    <a href="{% url 'courses:catalog' %}" class="inline-flex items-center gap-1.5 font-label text-label-md text-primary-deep hover:text-primary-navy transition-colors">
+      <span>Browse full catalog</span>
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+    </a>
+  </div>
+
+  {% if popular_courses %}
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+      {% for course in popular_courses %}
+        {% include 'partials/_course_card.html' with course=course fallback_image=course.fallback_image show_level_badge=False %}
+      {% endfor %}
+    </div>
+  {% else %}
+    {% url 'courses:catalog' as catalog_url %}
+    {% include 'partials/_empty_state.html' with icon='menu_book' title='Catalog Coming Soon' message='No courses have been published yet. Once instructors publish courses in the LMS, they will appear here automatically.' cta_url=catalog_url cta_label='Open Course Catalog' %}
+  {% endif %}
+</section>
+
+<!-- Platform Features & Why Choose Lumina LMS (Live DB Counts) -->
+<section class="bg-light-surface-card border-y border-light-outline py-12 sm:py-16" data-reveal>
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+    <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+      <h2 class="font-headline text-headline-lg text-primary-navy">Why Choose Lumina LMS</h2>
+      <p class="font-body text-body-lg text-light-on-surface-muted text-pretty">
+        Built for focused skill mastery with structured curriculum delivery, instant MCQ grading, and transparent progress tracking.
+      </p>
+      <div class="grid grid-cols-2 gap-gutter-md pt-2">
+        <div class="p-gutter-md rounded-md bg-light-surface border border-light-outline">
+          <p class="font-metric text-metric-xl text-primary-navy tabular-nums" data-counter="{{ published_course_count }}">0</p>
+          <p class="font-label text-label-md text-light-on-surface-muted">Published Courses</p>
+        </div>
+        <div class="p-gutter-md rounded-md bg-light-surface border border-light-outline">
+          <p class="font-metric text-metric-xl text-teal-deep tabular-nums" data-counter="{{ active_category_count }}">0</p>
+          <p class="font-label text-label-md text-light-on-surface-muted">Active Categories</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+      <div class="p-gutter-lg rounded-lg bg-light-surface border border-light-outline lumina-card-interactive flex flex-col gap-2">
+        <span class="w-10 h-10 rounded-md bg-light-primary-container text-primary-deep flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_lesson</span>
+        </span>
+        <h3 class="font-headline text-title-md text-primary-navy">Structured Modules</h3>
+        <p class="font-body text-body-sm text-light-on-surface-muted">Ordered modules, reading notes, video references, and clear lesson progress tracking.</p>
+      </div>
+      <div class="p-gutter-lg rounded-lg bg-light-surface border border-light-outline lumina-card-interactive flex flex-col gap-2">
+        <span class="w-10 h-10 rounded-md bg-light-success-container text-teal-deep flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">quiz</span>
+        </span>
+        <h3 class="font-headline text-title-md text-primary-navy">Automated Quizzes</h3>
+        <p class="font-body text-body-sm text-light-on-surface-muted">Single-choice MCQ assessments with attempt limits, pass thresholds, and preserved score snapshots.</p>
+      </div>
+      <div class="p-gutter-lg rounded-lg bg-light-surface border border-light-outline lumina-card-interactive flex flex-col gap-2">
+        <span class="w-10 h-10 rounded-md bg-light-primary-container text-primary-deep flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">grading</span>
+        </span>
+        <h3 class="font-headline text-title-md text-primary-navy">Instructor Grading</h3>
+        <p class="font-body text-body-sm text-light-on-surface-muted">Assignment submissions with automatic late flags, numeric marks, and qualitative feedback.</p>
+      </div>
+      <div class="p-gutter-lg rounded-lg bg-light-surface border border-light-outline lumina-card-interactive flex flex-col gap-2">
+        <span class="w-10 h-10 rounded-md bg-light-success-container text-teal-deep flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">insights</span>
+        </span>
+        <h3 class="font-headline text-title-md text-primary-navy">Progress Analytics</h3>
+        <p class="font-body text-body-sm text-light-on-surface-muted">Accurate completion percentages powered by Django, MySQL, and structured reporting.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Role Experience Showcase (Replacing fabricated reviews with truthful LMS roles) -->
+<section class="max-w-[1440px] mx-auto px-4 sm:px-gutter-lg py-12 sm:py-16" data-reveal>
+  <div class="text-center max-w-2xl mx-auto mb-gutter-xl">
+    <h2 class="font-headline text-headline-lg text-primary-navy">Built for Every Learning Role</h2>
+    <p class="font-body text-body-md text-light-on-surface-muted mt-2">Dedicated workflows with strict role-based access control for Students, Instructors, and Administrators.</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+    <article class="lumina-card lumina-card-interactive p-gutter-lg flex flex-col justify-between gap-gutter-md">
+      <p class="font-body text-body-md text-light-on-surface text-pretty">Browse published courses, enroll seamlessly, track lesson completion in real time, attempt quizzes, and submit assignments with feedback.</p>
+      <div class="flex items-center gap-3 pt-3 border-t border-light-outline">
+        <img src="{% static 'images/stitch/lumina_09_3ef3953b5153.png' %}" alt="Student learning experience" class="w-10 h-10 rounded-full object-cover">
+        <div>
+          <p class="font-label text-label-md text-primary-navy">Students</p>
+          <p class="font-body text-body-sm text-light-on-surface-muted">Focused Learning Portal</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="lumina-card lumina-card-interactive p-gutter-lg flex flex-col justify-between gap-gutter-md">
+      <p class="font-body text-body-md text-light-on-surface text-pretty">Author structured courses, modules, and lessons; configure MCQ quizzes and assignments; monitor rosters; and grade submissions fairly.</p>
+      <div class="flex items-center gap-3 pt-3 border-t border-light-outline">
+        <img src="{% static 'images/stitch/lumina_10_b8faf83029fe.png' %}" alt="Instructor teaching studio" class="w-10 h-10 rounded-full object-cover">
+        <div>
+          <p class="font-label text-label-md text-primary-navy">Instructors</p>
+          <p class="font-body text-body-sm text-light-on-surface-muted">Course &amp; Grading Studio</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="lumina-card lumina-card-interactive p-gutter-lg flex flex-col justify-between gap-gutter-md">
+      <p class="font-body text-body-md text-light-on-surface text-pretty">Govern user accounts and roles, manage categories and course catalogs, oversee enrollments, and maintain clean relational integrity.</p>
+      <div class="flex items-center gap-3 pt-3 border-t border-light-outline">
+        <img src="{% static 'images/stitch/lumina_11_f545b736408d.png' %}" alt="Administrator governance workspace" class="w-10 h-10 rounded-full object-cover">
+        <div>
+          <p class="font-label text-label-md text-primary-navy">Administrators</p>
+          <p class="font-body text-body-sm text-light-on-surface-muted">Platform Governance</p>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- Bottom CTA Banner -->
+<section class="max-w-[1440px] mx-auto px-4 sm:px-gutter-lg pb-14" data-reveal>
+  <div class="rounded-lg bg-primary-navy text-white p-gutter-xl flex flex-col md:flex-row items-center justify-between gap-gutter-lg shadow-md relative overflow-hidden">
+    <div class="hero-ambient absolute -right-12 -top-12 w-64 h-64 rounded-full bg-accent-teal/20 blur-3xl pointer-events-none" aria-hidden="true"></div>
+    <div class="relative z-10 flex flex-col gap-2 text-center md:text-left">
+      <h2 class="font-headline text-headline-lg text-white">Ready to start learning?</h2>
+      <p class="font-body text-body-lg text-white/80">Explore our structured catalog or reach out to our team with any questions.</p>
+    </div>
+    <div class="relative z-10 flex flex-wrap items-center gap-3">
+      <a href="{% url 'courses:catalog' %}" class="lumina-btn-primary px-5 py-3 text-label-lg">Explore Courses</a>
+      <a href="{% url 'core:contact' %}" class="px-5 py-3 rounded-md bg-white/10 border border-white/15 text-white font-label text-label-lg hover:bg-white/15 transition-colors">Contact Our Team</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

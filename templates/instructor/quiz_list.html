@@ -1,0 +1,69 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Quiz Management — Instructor Studio — Lumina LMS{% endblock %}
+{% block page_heading %}Quiz Management{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-gutter-lg lumina-page-enter">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md animate-enter delay-1">
+    <div>
+      <h2 class="font-display text-headline-lg text-primary-navy">Course Quizzes</h2>
+      <p class="font-body text-body-md text-light-on-surface-muted mt-1">Create single-choice MCQ quizzes, set time limits, and manage availability.</p>
+    </div>
+    <a href="{% url 'instructor:quiz_create' %}" class="lumina-btn-primary px-4 py-2.5 text-label-md w-fit">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span> Create Quiz
+    </a>
+  </div>
+
+  <form method="get" action="{% url 'instructor:quiz_list' %}" class="lumina-card p-gutter-md grid grid-cols-1 sm:grid-cols-4 gap-3 animate-enter delay-2">
+    <input type="search" name="q" value="{{ search_query }}" placeholder="Search quizzes..." class="lumina-input sm:col-span-2">
+    <select name="course" class="lumina-input">
+      <option value="">All Courses</option>
+      {% for c in courses %}
+        <option value="{{ c.pk }}" {% if course_filter == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.course_code }}</option>
+      {% endfor %}
+    </select>
+    <div class="flex gap-2">
+      <select name="status" class="lumina-input flex-1">
+        <option value="">All Status</option>
+        <option value="published" {% if pub_filter == 'published' %}selected{% endif %}>Published</option>
+        <option value="draft" {% if pub_filter == 'draft' %}selected{% endif %}>Draft</option>
+      </select>
+      <button type="submit" class="lumina-btn-primary px-4 text-label-md">Filter</button>
+    </div>
+  </form>
+
+  {% if page_obj.object_list %}
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-lg animate-enter delay-3">
+      {% for quiz in page_obj.object_list %}
+        <article class="lumina-card lumina-card-interactive p-gutter-lg flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <span class="font-mono text-mono-sm text-primary-deep">{{ quiz.course.course_code }}</span>
+            {% if quiz.is_published %}
+              <span class="lumina-badge bg-light-success-container text-light-on-success-container">Published</span>
+            {% else %}
+              <span class="lumina-badge bg-light-warning-container text-light-on-warning-container">Draft</span>
+            {% endif %}
+          </div>
+          <h3 class="font-headline text-title-md text-primary-navy">{{ quiz.title }}</h3>
+          <div class="flex flex-wrap gap-3 font-mono text-mono-sm text-light-on-surface-muted tabular-nums mt-auto">
+            <span>{{ quiz.question_count }} Qs</span>
+            <span>{{ quiz.attempt_count }} attempts</span>
+            <span>Pass {{ quiz.pass_percent }}%</span>
+          </div>
+          <footer class="pt-3 border-t border-light-outline grid grid-cols-2 gap-2">
+            <a href="{% url 'instructor:quiz_detail' quiz.pk %}" class="lumina-btn-primary py-2 text-label-md">Questions</a>
+            <a href="{% url 'instructor:quiz_edit' quiz.pk %}" class="lumina-btn-secondary py-2 text-label-md">Edit</a>
+          </footer>
+        </article>
+      {% endfor %}
+    </div>
+    {% include 'partials/_pagination.html' with page_obj=page_obj query_string=query_string %}
+  {% else %}
+    <div class="animate-enter delay-3">
+      {% url 'instructor:quiz_create' as create_quiz_url %}
+      {% include 'partials/_empty_state.html' with icon='quiz' title='No Quizzes Yet' message='Create your first single-choice MCQ quiz to evaluate enrolled learners.' cta_url=create_quiz_url cta_label='Create Quiz' %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}{{ target.get_full_name|default:target.username }} — Admin Console{% endblock %}
+{% block page_heading %}User Account{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-gutter-lg lumina-page-enter">
+  <a href="{% url 'admin_portal:user_list' %}" class="inline-flex items-center gap-1 text-body-sm text-light-on-surface-muted hover:text-primary-deep">
+    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span> Back to Users
+  </a>
+
+  <section class="auth-hero-mesh rounded-lg p-gutter-xl text-white shadow-md animate-enter delay-1">
+    <div class="flex flex-wrap items-center justify-between gap-gutter-lg">
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="lumina-badge bg-white/15 text-white">{{ target.get_role_display }}</span>
+          {% if target.is_active %}<span class="lumina-badge bg-teal-deep text-white">Active</span>{% else %}<span class="lumina-badge bg-red-600/90 text-white">Inactive</span>{% endif %}
+        </div>
+        <h2 class="font-display text-headline-lg text-white">{{ target.get_full_name|default:target.username }}</h2>
+        <p class="font-body text-body-sm text-white/80">{{ target.email }} &middot; @{{ target.username }} &middot; Joined {{ target.date_joined|date:"M d, Y" }}</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="{% url 'admin_portal:user_edit' target.pk %}" class="px-4 py-2.5 rounded-md bg-white/15 border border-white/20 text-white font-label text-label-md hover:bg-white/25 transition-colors">Edit Role &amp; Info</a>
+        {% if target.pk != user.pk %}
+          <form method="post" action="{% url 'admin_portal:user_toggle_active' target.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="lumina-btn-primary px-4 py-2.5 text-label-md">{% if target.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+    <section class="lg:col-span-6 lumina-card p-gutter-lg flex flex-col gap-3">
+      <h3 class="font-headline text-title-md text-primary-navy">Enrollments ({{ enrollments|length }})</h3>
+      <ul class="divide-y divide-light-outline">
+        {% for enr in enrollments %}
+          <li class="py-2.5 flex items-center justify-between text-body-sm">
+            <a href="{% url 'admin_portal:enrollment_detail' enr.pk %}" class="text-primary-navy hover:text-primary-deep">{{ enr.course.course_code }} — {{ enr.course.title }}</a>
+            <span class="font-mono text-mono-sm text-teal-deep">{{ enr.progress_percent|floatformat:0 }}%</span>
+          </li>
+        {% empty %}
+          <li class="py-3 text-body-sm text-light-on-surface-muted">No student enrollments.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="lg:col-span-6 lumina-card p-gutter-lg flex flex-col gap-3">
+      <h3 class="font-headline text-title-md text-primary-navy">Courses Taught ({{ taught_courses|length }})</h3>
+      <ul class="divide-y divide-light-outline">
+        {% for c in taught_courses %}
+          <li class="py-2.5 flex items-center justify-between text-body-sm">
+            <a href="{% url 'admin_portal:course_detail' c.pk %}" class="text-primary-navy hover:text-primary-deep">{{ c.course_code }} — {{ c.title }}</a>
+            <span class="font-mono text-mono-sm text-light-on-surface-muted">{{ c.enrollment_count }} students</span>
+          </li>
+        {% empty %}
+          <li class="py-3 text-body-sm text-light-on-surface-muted">No taught courses.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+</div>
+{% endblock %}

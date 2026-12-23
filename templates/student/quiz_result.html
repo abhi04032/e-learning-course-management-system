@@ -1,0 +1,86 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Quiz Result: {{ quiz.title }} — Lumina LMS{% endblock %}
+{% block page_heading %}Quiz Results{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-gutter-lg lumina-page-enter">
+  <!-- Animated Score Banner -->
+  <section class="auth-hero-mesh relative overflow-hidden rounded-lg p-gutter-xl text-white shadow-md animate-enter delay-1">
+    <div class="hero-ambient absolute -top-16 -right-12 w-72 h-72 rounded-full bg-accent-teal/25 blur-3xl pointer-events-none" aria-hidden="true"></div>
+    <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-center">
+      <div class="md:col-span-8 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="lumina-badge bg-white/15 text-white font-mono">Attempt #{{ attempt.attempt_number }}</span>
+          {% if attempt.passed %}
+            <span class="lumina-badge bg-teal-deep text-white">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">check_circle</span>
+              <span>Passed</span>
+            </span>
+          {% else %}
+            <span class="lumina-badge bg-red-600/90 text-white">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">cancel</span>
+              <span>Did Not Pass</span>
+            </span>
+          {% endif %}
+        </div>
+        <h2 class="font-display text-display-lg-mobile sm:text-display-lg text-white">{{ quiz.title }}</h2>
+        <p class="font-body text-body-md text-white/80">
+          {{ quiz.course.title }} &middot; Submitted {{ attempt.submitted_at|date:"M d, Y H:i" }} &middot; Pass threshold: {{ quiz.pass_percent }}%
+        </p>
+        <div class="flex flex-wrap gap-3 pt-2">
+          <a href="{% url 'enrollments:lesson_player' quiz.course.slug %}" class="lumina-btn-primary px-5 py-2.5 text-label-md">Back to Course</a>
+          <a href="{% url 'core:student_dashboard' %}" class="px-5 py-2.5 rounded-md bg-white/10 border border-white/20 text-white font-label text-label-md hover:bg-white/15 transition-colors">Student Dashboard</a>
+          <a href="{% url 'assessments:quiz_list' %}" class="px-5 py-2.5 rounded-md bg-white/10 border border-white/20 text-white font-label text-label-md hover:bg-white/15 transition-colors">All Quizzes</a>
+        </div>
+      </div>
+
+      <div class="md:col-span-4 flex justify-start md:justify-end">
+        <div class="result-score-badge rounded-xl bg-white/10 border border-white/20 backdrop-blur-sm p-6 text-center min-w-[180px]">
+          <p class="font-display text-display-lg text-white tabular-nums" data-counter="{{ attempt.percentage }}" data-counter-decimals="2" data-counter-suffix="%">{{ attempt.percentage }}%</p>
+          <p class="font-mono text-mono-sm text-white/80 mt-1">{{ attempt.score_obtained }} / {{ attempt.max_score }} pts</p>
+          <p class="font-label text-label-sm text-accent-teal mt-2">{{ correct_count }} / {{ total_questions }} Correct</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Post-Submission Answer Review -->
+  <section class="lumina-card p-gutter-lg sm:p-gutter-xl flex flex-col gap-gutter-md" data-reveal>
+    <h3 class="font-headline text-headline-sm text-primary-navy">Answer Review</h3>
+
+    {% for item in review_items %}
+      <article class="p-gutter-lg rounded-md border {% if item.is_correct %}border-teal-200 bg-teal-tint/40{% else %}border-red-200 bg-light-error-container/30{% endif %} flex flex-col gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-label text-label-md text-primary-navy">Question {{ forloop.counter }}</span>
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-mono-sm tabular-nums text-light-on-surface-muted">{{ item.points_awarded }} / {{ item.question.points }} pts</span>
+            {% if item.is_correct %}
+              <span class="lumina-badge bg-light-success-container text-light-on-success-container">Correct</span>
+            {% else %}
+              <span class="lumina-badge bg-light-error-container text-light-on-error-container">Incorrect</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <p class="font-body text-body-md text-primary-navy font-medium">{{ item.question.question_text }}</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-body-sm">
+          <div class="p-3 rounded-DEFAULT bg-white border border-light-outline">
+            <span class="block text-[11px] font-label uppercase text-light-on-surface-muted">Your Answer</span>
+            <span class="text-primary-navy">{% if item.selected_option %}{{ item.selected_option.option_text }}{% else %}Unanswered{% endif %}</span>
+          </div>
+          {% if item.correct_option %}
+          <div class="p-3 rounded-DEFAULT bg-white border border-teal-200">
+            <span class="block text-[11px] font-label uppercase text-teal-deep">Correct Answer</span>
+            <span class="text-primary-navy">{{ item.correct_option.option_text }}</span>
+          </div>
+          {% endif %}
+        </div>
+      </article>
+    {% empty %}
+      <p class="font-body text-body-sm text-light-on-surface-muted">No questions recorded for this quiz.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

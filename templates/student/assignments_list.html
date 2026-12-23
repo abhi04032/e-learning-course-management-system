@@ -1,0 +1,97 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}My Assignments — Lumina LMS{% endblock %}
+{% block page_heading %}Assignments{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-gutter-lg lumina-page-enter">
+  <!-- Header & Search -->
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md animate-enter delay-1">
+    <div>
+      <h2 class="font-display text-headline-lg text-primary-navy">Course Assignments</h2>
+      <p class="font-body text-body-md text-light-on-surface-muted mt-1">Track due dates, submit coursework, and review instructor feedback.</p>
+    </div>
+
+    <form method="get" action="{% url 'assessments:assignment_list' %}" class="relative flex items-center w-full md:w-80">
+      {% if state_filter %}<input type="hidden" name="state" value="{{ state_filter }}">{% endif %}
+      <label for="asg-search" class="sr-only">Search assignments</label>
+      <span class="material-symbols-outlined text-[18px] text-light-on-surface-muted absolute left-3.5 pointer-events-none" aria-hidden="true">search</span>
+      <input id="asg-search" type="search" name="q" value="{{ search_query }}" placeholder="Search assignments..." class="lumina-input pl-10 bg-light-surface-card">
+    </form>
+  </div>
+
+  <!-- Status Filters -->
+  <div class="lumina-card p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md animate-enter delay-2">
+    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Assignment status filter">
+      <a href="{% url 'assessments:assignment_list' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}" class="px-3.5 py-1.5 rounded-full font-label text-label-sm transition-colors {% if not state_filter %}bg-primary-navy text-white{% else %}bg-light-surface text-light-on-surface-muted hover:text-primary-navy{% endif %}">All</a>
+      <a href="{% url 'assessments:assignment_list' %}?state=pending{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="px-3.5 py-1.5 rounded-full font-label text-label-sm transition-colors {% if state_filter == 'pending' %}bg-primary-navy text-white{% else %}bg-light-surface text-light-on-surface-muted hover:text-primary-navy{% endif %}">Pending</a>
+      <a href="{% url 'assessments:assignment_list' %}?state=submitted{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="px-3.5 py-1.5 rounded-full font-label text-label-sm transition-colors {% if state_filter == 'submitted' %}bg-primary-navy text-white{% else %}bg-light-surface text-light-on-surface-muted hover:text-primary-navy{% endif %}">Submitted</a>
+      <a href="{% url 'assessments:assignment_list' %}?state=graded{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="px-3.5 py-1.5 rounded-full font-label text-label-sm transition-colors {% if state_filter == 'graded' %}bg-primary-navy text-white{% else %}bg-light-surface text-light-on-surface-muted hover:text-primary-navy{% endif %}">Graded</a>
+      <a href="{% url 'assessments:assignment_list' %}?state=overdue{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="px-3.5 py-1.5 rounded-full font-label text-label-sm transition-colors {% if state_filter == 'overdue' %}bg-primary-navy text-white{% else %}bg-light-surface text-light-on-surface-muted hover:text-primary-navy{% endif %}">Overdue</a>
+    </div>
+    <span class="font-mono text-mono-sm text-light-on-surface-muted tabular-nums">{{ total_results }} assignment{{ total_results|pluralize }}</span>
+  </div>
+
+  <!-- Assignments Grid -->
+  {% if page_obj.object_list %}
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-lg items-stretch animate-enter delay-3">
+      {% for asg in page_obj.object_list %}
+        <article class="lumina-card lumina-card-interactive p-gutter-lg flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <span class="font-mono text-mono-sm text-primary-deep">{{ asg.course.course_code }}</span>
+            {% if asg.ui_state == 'graded' %}
+              <span class="lumina-badge bg-light-success-container text-light-on-success-container">Graded</span>
+            {% elif asg.ui_state == 'overdue' %}
+              <span class="lumina-badge bg-light-error-container text-light-on-error-container">Overdue</span>
+            {% elif asg.ui_state == 'submitted' %}
+              <span class="lumina-badge bg-light-primary-container text-light-on-primary-container">Submitted</span>
+            {% elif asg.ui_state == 'resubmit' %}
+              <span class="lumina-badge bg-light-warning-container text-light-on-warning-container">Resubmit</span>
+            {% else %}
+              <span class="lumina-badge bg-light-warning-container text-light-on-warning-container">Pending</span>
+            {% endif %}
+          </div>
+
+          <div>
+            <h3 class="font-headline text-title-md text-primary-navy">{{ asg.title }}</h3>
+            <p class="font-body text-body-sm text-light-on-surface-muted mt-1">{{ asg.instructions|truncatechars:110 }}</p>
+          </div>
+
+          <div class="mt-auto pt-2 flex flex-col gap-1 text-body-sm text-light-on-surface-muted">
+            <span class="inline-flex items-center gap-1.5 font-mono text-mono-sm">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">grade</span>
+              Max {{ asg.max_marks }} marks
+              {% if asg.student_submission and asg.student_submission.marks_obtained is not None %}
+                &middot; <strong class="text-teal-deep">Earned {{ asg.student_submission.marks_obtained }}</strong>
+              {% endif %}
+            </span>
+            {% if asg.due_date %}
+            <span class="inline-flex items-center gap-1.5 font-mono text-mono-sm">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">event</span>
+              Due {{ asg.due_date|date:"M d, Y H:i" }}
+            </span>
+            {% endif %}
+          </div>
+
+          <div class="pt-3 border-t border-light-outline">
+            <a href="{% url 'assessments:assignment_detail' asg.pk %}" class="{% if asg.student_submission %}lumina-btn-secondary{% else %}lumina-btn-primary{% endif %} w-full py-2.5 text-label-md">
+              {% if asg.student_submission %}View Submission &amp; Feedback{% else %}Open &amp; Submit{% endif %}
+            </a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+    {% include 'partials/_pagination.html' with page_obj=page_obj query_string=query_string %}
+  {% else %}
+    <div class="animate-enter delay-3">
+      {% if search_query or state_filter %}
+        {% url 'assessments:assignment_list' as asg_url %}
+        {% include 'partials/_empty_state.html' with icon='search_off' title='No Matching Assignments' message='No assignments match your current search or filter.' cta_url=asg_url cta_label='Clear Filters' %}
+      {% else %}
+        {% url 'enrollments:my_courses' as my_courses_url %}
+        {% include 'partials/_empty_state.html' with icon='assignment' title='No Assignments Yet' message='Published assignments from your enrolled courses will appear here automatically.' cta_url=my_courses_url cta_label='Go to My Courses' %}
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

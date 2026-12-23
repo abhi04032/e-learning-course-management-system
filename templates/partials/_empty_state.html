@@ -1,0 +1,10 @@
+<div class="lumina-card p-gutter-xl text-center flex flex-col items-center gap-3">
+  <span class="w-12 h-12 rounded-md bg-light-primary-container text-primary-deep flex items-center justify-center">
+    <span class="material-symbols-outlined text-[24px]" aria-hidden="true">{{ icon|default:'menu_book' }}</span>
+  </span>
+  <h3 class="font-headline text-headline-sm text-primary-navy">{{ title }}</h3>
+  <p class="font-body text-body-md text-light-on-surface-muted max-w-md">{{ message }}</p>
+  {% if cta_url and cta_label %}
+    <a href="{{ cta_url }}" class="lumina-btn-primary px-5 py-2.5 text-label-md mt-2">{{ cta_label }}</a>
+  {% endif %}
+</div>

@@ -1,0 +1,121 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}My Profile — Lumina LMS{% endblock %}
+{% block page_heading %}My Profile{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-gutter-lg lumina-page-enter">
+  <!-- Profile Header Banner -->
+  <section class="auth-hero-mesh relative overflow-hidden rounded-lg p-gutter-xl text-white shadow-md animate-enter delay-1">
+    <div class="hero-ambient absolute -top-16 -right-10 w-64 h-64 rounded-full bg-accent-teal/25 blur-3xl pointer-events-none" aria-hidden="true"></div>
+    <div class="relative z-10 flex flex-wrap items-center gap-5">
+      {% if profile.profile_picture %}
+        <img src="{{ profile.profile_picture }}" alt="{{ user.get_full_name|default:user.username }}" class="w-20 h-20 rounded-full object-cover border-2 border-white/40 shadow-md">
+      {% else %}
+        <div class="w-20 h-20 rounded-full bg-gradient-to-br from-primary-blue to-accent-teal text-white flex items-center justify-center font-display text-display-lg-mobile border-2 border-white/30 shadow-md">
+          {{ user.first_name|default:user.username|slice:":1"|upper }}
+        </div>
+      {% endif %}
+      <div class="flex flex-col gap-1">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h2 class="font-display text-headline-lg text-white">{{ user.get_full_name|default:user.username }}</h2>
+          <span class="lumina-badge bg-white/15 text-white border border-white/20">{{ user.get_role_display }}</span>
+        </div>
+        <p class="font-body text-body-md text-white/80">{{ user.email }}</p>
+        <p class="font-mono text-mono-sm text-white/60">
+          Username: {{ user.username }} &middot; Joined {{ user.date_joined|date:"M d, Y" }}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab Navigation -->
+  <div class="flex flex-wrap items-center gap-2 border-b border-light-outline pb-2 animate-enter delay-2">
+    <a href="{% url 'accounts:profile' %}" class="lumina-tab-link px-4 py-2 rounded-DEFAULT font-label text-label-md bg-primary-navy text-white">
+      Profile Details
+    </a>
+    <a href="{% url 'accounts:password_change' %}" class="lumina-tab-link px-4 py-2 rounded-DEFAULT font-label text-label-md text-light-on-surface-muted hover:bg-light-primary-container hover:text-primary-navy">
+      Security &amp; Password
+    </a>
+  </div>
+
+  <!-- Profile Form -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg animate-enter delay-3">
+    <section class="lg:col-span-8 lumina-card p-gutter-xl {% if identity_form.errors or profile_form.errors %}lumina-error-shake{% endif %}">
+      <h3 class="font-headline text-headline-sm text-primary-navy mb-gutter-md">Edit Profile Information</h3>
+
+      <form method="post" action="{% url 'accounts:profile' %}" class="flex flex-col gap-gutter-md" data-loading-form novalidate>
+        {% csrf_token %}
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-1.5">
+            <label for="{{ identity_form.first_name.id_for_label }}" class="font-label text-label-md text-primary-navy">First Name</label>
+            {{ identity_form.first_name }}
+            {% if identity_form.first_name.errors %}<p class="text-body-sm text-light-error">{{ identity_form.first_name.errors.0 }}</p>{% endif %}
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="{{ identity_form.last_name.id_for_label }}" class="font-label text-label-md text-primary-navy">Last Name</label>
+            {{ identity_form.last_name }}
+            {% if identity_form.last_name.errors %}<p class="text-body-sm text-light-error">{{ identity_form.last_name.errors.0 }}</p>{% endif %}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-1.5">
+            <label for="{{ profile_form.phone_number.id_for_label }}" class="font-label text-label-md text-primary-navy">Phone Number</label>
+            {{ profile_form.phone_number }}
+            {% if profile_form.phone_number.errors %}<p class="text-body-sm text-light-error">{{ profile_form.phone_number.errors.0 }}</p>{% endif %}
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="{{ profile_form.date_of_birth.id_for_label }}" class="font-label text-label-md text-primary-navy">Date of Birth</label>
+            {{ profile_form.date_of_birth }}
+            {% if profile_form.date_of_birth.errors %}<p class="text-body-sm text-light-error">{{ profile_form.date_of_birth.errors.0 }}</p>{% endif %}
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="{{ profile_form.profile_picture.id_for_label }}" class="font-label text-label-md text-primary-navy">Profile Picture Path / URL</label>
+          {{ profile_form.profile_picture }}
+          <p class="font-body text-[12px] text-light-on-surface-muted">Optional relative path or HTTPS image URL (direct file upload arrives with media storage setup).</p>
+          {% if profile_form.profile_picture.errors %}<p class="text-body-sm text-light-error">{{ profile_form.profile_picture.errors.0 }}</p>{% endif %}
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="{{ profile_form.bio.id_for_label }}" class="font-label text-label-md text-primary-navy">Bio</label>
+          {{ profile_form.bio }}
+          {% if profile_form.bio.errors %}<p class="text-body-sm text-light-error">{{ profile_form.bio.errors.0 }}</p>{% endif %}
+        </div>
+
+        <div class="flex items-center justify-end pt-2">
+          <button type="submit" data-loading-text="Saving..." class="lumina-btn-primary px-6 py-2.5 text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">save</span>
+            <span>Save Changes</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="lg:col-span-4 flex flex-col gap-gutter-md">
+      <div class="lumina-card p-gutter-lg flex flex-col gap-3">
+        <h3 class="font-headline text-title-md text-primary-navy">Account Summary</h3>
+        <div class="flex items-center justify-between py-2 border-b border-light-outline text-body-sm">
+          <span class="text-light-on-surface-muted">Role</span>
+          <span class="lumina-badge bg-light-primary-container text-light-on-primary-container">{{ user.get_role_display }}</span>
+        </div>
+        <div class="flex items-center justify-between py-2 border-b border-light-outline text-body-sm">
+          <span class="text-light-on-surface-muted">Status</span>
+          <span class="lumina-badge bg-light-success-container text-light-on-success-container">{% if user.is_active %}Active{% else %}Inactive{% endif %}</span>
+        </div>
+        <div class="flex items-center justify-between py-2 border-b border-light-outline text-body-sm">
+          <span class="text-light-on-surface-muted">Last Login</span>
+          <span class="font-mono text-mono-sm text-primary-navy">{{ user.last_login|date:"M d, Y"|default:"First visit" }}</span>
+        </div>
+        <div class="flex items-center justify-between py-2 text-body-sm">
+          <span class="text-light-on-surface-muted">Profile Updated</span>
+          <span class="font-mono text-mono-sm text-primary-navy">{{ profile.updated_at|date:"M d, Y" }}</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

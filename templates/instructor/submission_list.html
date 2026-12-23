@@ -1,0 +1,84 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Grading Queue — Instructor Studio — Lumina LMS{% endblock %}
+{% block page_heading %}Grading Queue{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-gutter-lg lumina-page-enter">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md animate-enter delay-1">
+    <div>
+      <h2 class="font-display text-headline-lg text-primary-navy">Student Submissions</h2>
+      <p class="font-body text-body-md text-light-on-surface-muted mt-1">Review submitted work, award marks, and deliver constructive feedback.</p>
+    </div>
+    <span class="font-mono text-mono-sm text-light-on-surface-muted tabular-nums">{{ total_results }} submission{{ total_results|pluralize }}</span>
+  </div>
+
+  <form method="get" action="{% url 'instructor:submission_list' %}" class="lumina-card p-gutter-md grid grid-cols-1 sm:grid-cols-3 gap-3 animate-enter delay-2">
+    <select name="course" class="lumina-input">
+      <option value="">All My Courses</option>
+      {% for c in courses %}
+        <option value="{{ c.pk }}" {% if course_filter == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.course_code }} — {{ c.title }}</option>
+      {% endfor %}
+    </select>
+    <select name="status" class="lumina-input">
+      <option value="">All Status</option>
+      <option value="SUBMITTED" {% if status_filter == 'SUBMITTED' %}selected{% endif %}>Submitted (Pending)</option>
+      <option value="GRADED" {% if status_filter == 'GRADED' %}selected{% endif %}>Graded</option>
+      <option value="RESUBMIT_REQ" {% if status_filter == 'RESUBMIT_REQ' %}selected{% endif %}>Resubmission Requested</option>
+    </select>
+    <button type="submit" class="lumina-btn-primary px-5 text-label-md w-fit">Filter</button>
+  </form>
+
+  {% if page_obj.object_list %}
+    <div class="lumina-card overflow-hidden animate-enter delay-3">
+      <div class="overflow-x-auto">
+        <table class="lumina-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Assignment</th>
+              <th class="hidden md:table-cell">Course</th>
+              <th class="hidden sm:table-cell">Submitted</th>
+              <th>Score</th>
+              <th>Status</th>
+              <th class="text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for sub in page_obj.object_list %}
+              <tr class="instructor-row-hover">
+                <td class="font-label text-label-md text-primary-navy">{{ sub.student.get_full_name|default:sub.student.username }}</td>
+                <td class="font-body text-body-sm text-light-on-surface">{{ sub.assignment.title }}</td>
+                <td class="font-mono text-mono-sm text-light-on-surface-muted hidden md:table-cell">{{ sub.assignment.course.course_code }}</td>
+                <td class="font-body text-body-sm text-light-on-surface-muted hidden sm:table-cell">{{ sub.submitted_at|date:"M d, Y" }}</td>
+                <td class="font-mono text-mono-sm tabular-nums">{% if sub.marks_obtained is not None %}{{ sub.marks_obtained }} / {{ sub.assignment.max_marks }}{% else %}—{% endif %}</td>
+                <td>
+                  {% if sub.status == 'GRADED' %}
+                    <span class="lumina-badge bg-light-success-container text-light-on-success-container">Graded</span>
+                  {% elif sub.status == 'RESUBMIT_REQ' %}
+                    <span class="lumina-badge bg-light-warning-container text-light-on-warning-container">Resubmit</span>
+                  {% else %}
+                    <span class="lumina-badge bg-light-primary-container text-light-on-primary-container">Submitted</span>
+                  {% endif %}
+                  {% if sub.is_late %}<span class="lumina-badge bg-light-error-container text-light-on-error-container ml-1">Late</span>{% endif %}
+                </td>
+                <td class="text-right">
+                  <a href="{% url 'instructor:submission_grade' sub.pk %}" class="{% if sub.status == 'GRADED' %}lumina-btn-secondary{% else %}lumina-btn-primary{% endif %} px-3.5 py-1.5 text-label-sm">
+                    {% if sub.status == 'GRADED' %}Review{% else %}Grade{% endif %}
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% include 'partials/_pagination.html' with page_obj=page_obj query_string=query_string %}
+  {% else %}
+    <div class="animate-enter delay-3">
+      {% url 'instructor:assignment_list' as asg_url %}
+      {% include 'partials/_empty_state.html' with icon='grading' title='No Submissions Yet' message='Student assignment submissions across your courses will appear here for grading.' cta_url=asg_url cta_label='View Assignments' %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

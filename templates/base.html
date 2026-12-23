@@ -1,0 +1,124 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Lumina LMS{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary-navy': '#14213D',
+            'primary-blue': '#3B82F6',
+            'accent-teal': '#14B8A6',
+            'main-background': '#F8FAFC',
+            'card-background': '#FFFFFF',
+            'primary-text': '#0F172A',
+            'secondary-text': '#64748B',
+            'border-subtle': '#E2E8F0',
+            'primary-tint': '#EDF0FF',
+            'primary-deep': '#005AC2',
+            'teal-tint': '#E6FAF7',
+            'teal-deep': '#006B5F',
+            'light-primary': '#14213D',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-action': '#005AC2',
+            'light-on-primary-action': '#FFFFFF',
+            'light-primary-container': '#EDF0FF',
+            'light-on-primary-container': '#001A42',
+            'light-secondary': '#006B5F',
+            'light-on-secondary': '#FFFFFF',
+            'light-surface': '#F8FAFC',
+            'light-on-surface': '#0F172A',
+            'light-surface-card': '#FFFFFF',
+            'light-on-surface-card': '#0F172A',
+            'light-on-surface-muted': '#64748B',
+            'light-outline': '#E2E8F0',
+            'light-success': '#006B5F',
+            'light-success-container': '#E6FAF7',
+            'light-on-success-container': '#003731',
+            'light-warning': '#B45309',
+            'light-warning-container': '#FEF3C7',
+            'light-on-warning-container': '#78350F',
+            'light-error': '#BA1A1A',
+            'light-error-container': '#FFEDEA',
+            'light-on-error-container': '#410002',
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '20px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section': '32px',
+            'page-margin': '24px',
+          },
+          fontFamily: {
+            'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'body': ['"Instrument Sans"', 'sans-serif'],
+            'label': ['"Instrument Sans"', 'sans-serif'],
+            'metric': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'mono': ['"Spline Sans Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+            'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+            'metric-xl': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+          },
+          transitionDuration: {
+            'state-change': '150ms',
+            'card-hover': '220ms',
+            'surface-enter': '420ms',
+            'surface-exit': '180ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'cubic-bezier(0.4, 0, 0.2, 1)',
+            'card-hover': 'cubic-bezier(0.16, 1, 0.3, 1)',
+            'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+            'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/lumina.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-primary-blue/20 selection:text-primary-navy">
+  {% block layout %}{% endblock %}
+
+  {% include 'partials/_messages_toast.html' %}
+
+  <script src="{% static 'js/lumina.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

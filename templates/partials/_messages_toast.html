@@ -1,0 +1,21 @@
+{% if messages %}
+<div id="lumina-toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0" aria-live="polite">
+  {% for message in messages %}
+  <div class="lumina-toast lumina-server-toast pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-md bg-primary-navy text-white shadow-lg border border-white/10" role="status">
+    {% if message.tags == 'error' %}
+      <span class="material-symbols-outlined text-[20px] shrink-0 text-red-400" aria-hidden="true">error</span>
+    {% elif message.tags == 'warning' %}
+      <span class="material-symbols-outlined text-[20px] shrink-0 text-amber-300" aria-hidden="true">warning</span>
+    {% elif message.tags == 'info' %}
+      <span class="material-symbols-outlined text-[20px] shrink-0 text-primary-blue" aria-hidden="true">info</span>
+    {% else %}
+      <span class="material-symbols-outlined text-[20px] shrink-0 text-accent-teal" aria-hidden="true">check_circle</span>
+    {% endif %}
+    <span class="font-label text-label-md flex-1">{{ message }}</span>
+    <button type="button" data-toast-dismiss class="text-white/70 hover:text-white transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-blue" aria-label="Dismiss notification">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+    </button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}

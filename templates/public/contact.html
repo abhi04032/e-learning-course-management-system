@@ -1,0 +1,110 @@
+{% extends 'base_public.html' %}
+
+{% block title %}Contact Us — Lumina LMS{% endblock %}
+
+{% block content %}
+<div class="max-w-[1440px] w-full mx-auto px-4 sm:px-gutter-lg py-12 flex flex-col gap-section animate-enter">
+  <div class="max-w-2xl">
+    <span class="inline-flex items-center px-3 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm mb-3">Support &amp; Inquiries</span>
+    <h1 class="font-display text-display-lg-mobile sm:text-display-lg text-primary-navy">Get in touch with our team.</h1>
+    <p class="font-body text-body-lg text-light-on-surface-muted mt-2">Questions about course catalogs, instructor access, or platform usage? Send us a message below.</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+    <!-- Django CSRF-Protected Contact Form -->
+    <section class="lg:col-span-7 lumina-card p-gutter-xl">
+      <h2 class="font-headline text-headline-md text-primary-navy mb-gutter-md">Send a Message</h2>
+
+      {% if form.non_field_errors %}
+      <div class="mb-4 p-3 rounded-md bg-light-error-container text-light-on-error-container text-body-sm" role="alert">
+        {{ form.non_field_errors }}
+      </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'core:contact' %}" class="flex flex-col gap-gutter-md" novalidate>
+        {% csrf_token %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-1.5">
+            <label for="{{ form.full_name.id_for_label }}" class="font-label text-label-md text-primary-navy">{{ form.full_name.label }}</label>
+            {{ form.full_name }}
+            {% if form.full_name.errors %}
+              <p class="text-body-sm text-light-error">{{ form.full_name.errors.0 }}</p>
+            {% endif %}
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="{{ form.email.id_for_label }}" class="font-label text-label-md text-primary-navy">{{ form.email.label }}</label>
+            {{ form.email }}
+            {% if form.email.errors %}
+              <p class="text-body-sm text-light-error">{{ form.email.errors.0 }}</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="{{ form.topic.id_for_label }}" class="font-label text-label-md text-primary-navy">{{ form.topic.label }}</label>
+          {{ form.topic }}
+          {% if form.topic.errors %}
+            <p class="text-body-sm text-light-error">{{ form.topic.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="{{ form.message.id_for_label }}" class="font-label text-label-md text-primary-navy">{{ form.message.label }}</label>
+          {{ form.message }}
+          {% if form.message.errors %}
+            <p class="text-body-sm text-light-error">{{ form.message.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="lumina-btn-primary w-fit px-6 py-3 text-label-lg">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+          <span>Send Message</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- Contact Info & FAQ -->
+    <aside class="lg:col-span-5 flex flex-col gap-gutter-lg">
+      <div class="lumina-card p-gutter-lg flex flex-col gap-4">
+        <h2 class="font-headline text-headline-sm text-primary-navy">Contact Information</h2>
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-md bg-light-primary-container text-primary-deep flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">mail</span>
+          </span>
+          <div>
+            <p class="font-label text-label-md text-primary-navy">hello@lumina.edu</p>
+            <p class="font-body text-body-sm text-light-on-surface-muted">General &amp; syllabus inquiries</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-md bg-light-success-container text-teal-deep flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">location_on</span>
+          </span>
+          <div>
+            <p class="font-label text-label-md text-primary-navy">548 Market St, San Francisco, CA</p>
+            <p class="font-body text-body-sm text-light-on-surface-muted">Mon–Fri, 9:00 AM – 6:00 PM PST</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="lumina-card p-gutter-lg flex flex-col gap-3">
+        <h2 class="font-headline text-headline-sm text-primary-navy">Frequently Asked Questions</h2>
+        <details class="group rounded-md border border-light-outline p-3 bg-light-surface/60" open>
+          <summary class="font-label text-label-md text-primary-navy cursor-pointer list-none flex items-center justify-between">
+            <span>How is my course progress tracked?</span>
+            <span class="lumina-chevron material-symbols-outlined text-[18px] text-light-on-surface-muted" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="font-body text-body-sm text-light-on-surface-muted mt-2">Progress updates automatically as you mark published lessons complete and is stored reliably in MySQL.</p>
+        </details>
+        <details class="group rounded-md border border-light-outline p-3 bg-light-surface/60">
+          <summary class="font-label text-label-md text-primary-navy cursor-pointer list-none flex items-center justify-between">
+            <span>Can I learn at my own pace?</span>
+            <span class="lumina-chevron material-symbols-outlined text-[18px] text-light-on-surface-muted" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="font-body text-body-sm text-light-on-surface-muted mt-2">All published lessons, quizzes, and assignments are organized sequentially inside modules so you can study on your schedule.</p>
+        </details>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

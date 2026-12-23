@@ -1,0 +1,19 @@
+{% if page_obj.has_other_pages %}
+<nav class="flex items-center justify-center gap-2 pt-4" aria-label="Pagination">
+  {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}{% if query_string %}&{{ query_string }}{% endif %}" class="lumina-btn-secondary px-3.5 py-2 text-label-md">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+      <span>Previous</span>
+    </a>
+  {% endif %}
+  <span class="font-mono text-mono-sm text-light-on-surface-muted px-3">
+    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+  </span>
+  {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if query_string %}&{{ query_string }}{% endif %}" class="lumina-btn-secondary px-3.5 py-2 text-label-md">
+      <span>Next</span>
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+    </a>
+  {% endif %}
+</nav>
+{% endif %}

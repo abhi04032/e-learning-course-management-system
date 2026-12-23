@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block layout %}
+<div class="min-h-screen flex bg-light-surface">
+  <!-- Mobile Sidebar Overlay -->
+  <div id="sidebar-overlay" class="fixed inset-0 z-30 bg-primary-navy/50 backdrop-blur-xs hidden lg:hidden" aria-hidden="true"></div>
+
+  <!-- Role-Aware Left Navigation Sidebar (260px on desktop) -->
+  <aside id="dashboard-sidebar" class="lumina-sidebar-drawer fixed inset-y-0 left-0 z-40 w-[260px] -translate-x-full lg:translate-x-0 bg-primary-navy text-white flex flex-col border-r border-white/10">
+    {% if user.is_authenticated and user.role == 'ADMIN' %}
+      {% include 'partials/_sidebar_admin.html' %}
+    {% elif user.is_authenticated and user.role == 'INSTRUCTOR' %}
+      {% include 'partials/_sidebar_instructor.html' %}
+    {% else %}
+      {% include 'partials/_sidebar_student.html' %}
+    {% endif %}
+  </aside>
+
+  <!-- Fluid Content Workspace -->
+  <div class="flex-1 flex flex-col min-w-0 lg:pl-[260px]">
+    {% include 'partials/_topbar.html' %}
+    <main class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-gutter-lg py-gutter-lg">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

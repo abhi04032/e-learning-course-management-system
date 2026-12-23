@@ -97,6 +97,16 @@ exports/
 *_export.sql
 
 # ------------------------------------------------------------------------------
+# Local-Only Design Reference Assets & Internal Planning Documents
+# (Preserved locally; excluded from public GitHub distribution)
+# ------------------------------------------------------------------------------
+design_reference/
+documentation/PRD.md
+documentation/PHASE2_DECISIONS.md
+documentation/PHASE3_SETUP.md
+documentation/STITCH_INTEGRATION_PLAN.md
+
+# ------------------------------------------------------------------------------
 # IDEs & Code Editors
 # ------------------------------------------------------------------------------
 .idea/

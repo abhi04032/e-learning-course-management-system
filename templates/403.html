@@ -1,0 +1,22 @@
+{% extends 'base_public.html' %}
+
+{% block title %}403 Forbidden — Lumina LMS{% endblock %}
+
+{% block content %}
+<section class="max-w-[1440px] mx-auto px-4 sm:px-gutter-lg py-20 flex items-center justify-center">
+  <div class="lumina-card max-w-lg w-full p-gutter-xl text-center flex flex-col items-center gap-4 animate-enter">
+    <span class="w-14 h-14 rounded-full bg-light-error-container text-light-error flex items-center justify-center">
+      <span class="material-symbols-outlined text-[28px]" aria-hidden="true">block</span>
+    </span>
+    <span class="font-mono text-mono-sm text-light-error">ERROR 403</span>
+    <h1 class="font-display text-headline-lg text-primary-navy">Access Restricted</h1>
+    <p class="font-body text-body-md text-light-on-surface-muted">
+      You do not have permission to view this page with your current role.
+    </p>
+    <div class="flex flex-wrap justify-center gap-3 pt-2">
+      <a href="{% url 'core:home' %}" class="lumina-btn-primary px-5 py-2.5 text-label-md">Return Home</a>
+      <a href="{% url 'courses:catalog' %}" class="lumina-btn-secondary px-5 py-2.5 text-label-md">Browse Courses</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

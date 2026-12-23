@@ -1,0 +1,83 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}My Courses — Instructor Studio — Lumina LMS{% endblock %}
+{% block page_heading %}My Courses{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-gutter-lg lumina-page-enter">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md animate-enter delay-1">
+    <div>
+      <h2 class="font-display text-headline-lg text-primary-navy">Managed Courses</h2>
+      <p class="font-body text-body-md text-light-on-surface-muted mt-1">Create, publish, and organize modules and lessons for your courses.</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      <form method="get" action="{% url 'instructor:course_list' %}" class="relative flex items-center w-full sm:w-64">
+        {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+        <span class="material-symbols-outlined text-[18px] text-light-on-surface-muted absolute left-3.5 pointer-events-none" aria-hidden="true">search</span>
+        <input type="search" name="q" value="{{ search_query }}" placeholder="Search courses..." class="lumina-input pl-10 bg-light-surface-card">
+      </form>
+      <a href="{% url 'instructor:course_create' %}" class="lumina-btn-primary px-4 py-2.5 text-label-md whitespace-nowrap">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+        <span>Create Course</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Status Filters -->
+  <div class="lumina-card p-gutter-md flex flex-wrap items-center justify-between gap-3 animate-enter delay-2">
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="{% url 'instructor:course_list' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}" class="px-3.5 py-1.5 rounded-full font-label text-label-sm {% if not status_filter %}bg-primary-navy text-white{% else %}bg-light-surface text-light-on-surface-muted hover:text-primary-navy{% endif %}">All</a>
+      <a href="{% url 'instructor:course_list' %}?status=PUBLISHED{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="px-3.5 py-1.5 rounded-full font-label text-label-sm {% if status_filter == 'PUBLISHED' %}bg-primary-navy text-white{% else %}bg-light-surface text-light-on-surface-muted hover:text-primary-navy{% endif %}">Published</a>
+      <a href="{% url 'instructor:course_list' %}?status=DRAFT{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="px-3.5 py-1.5 rounded-full font-label text-label-sm {% if status_filter == 'DRAFT' %}bg-primary-navy text-white{% else %}bg-light-surface text-light-on-surface-muted hover:text-primary-navy{% endif %}">Draft</a>
+      <a href="{% url 'instructor:course_list' %}?status=ARCHIVED{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="px-3.5 py-1.5 rounded-full font-label text-label-sm {% if status_filter == 'ARCHIVED' %}bg-primary-navy text-white{% else %}bg-light-surface text-light-on-surface-muted hover:text-primary-navy{% endif %}">Archived</a>
+    </div>
+    <span class="font-mono text-mono-sm text-light-on-surface-muted tabular-nums">{{ total_results }} course{{ total_results|pluralize }}</span>
+  </div>
+
+  {% if page_obj.object_list %}
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-lg items-stretch animate-enter delay-3">
+      {% for course in page_obj.object_list %}
+        <article class="lumina-card lumina-card-interactive overflow-hidden flex flex-col">
+          <div class="relative h-44 bg-primary-navy overflow-hidden">
+            {% if course.thumbnail_path %}
+              <img src="{{ course.thumbnail_path }}" alt="{{ course.title }}" class="w-full h-full object-cover">
+            {% else %}
+              <img src="{% static course.fallback_image %}" alt="{{ course.title }}" class="w-full h-full object-cover">
+            {% endif %}
+            <span class="absolute top-3 left-3 lumina-badge bg-white/95 text-primary-navy font-mono">{{ course.course_code }}</span>
+            {% if course.status == 'PUBLISHED' %}
+              <span class="absolute top-3 right-3 lumina-badge bg-light-success-container text-light-on-success-container">Published</span>
+            {% elif course.status == 'DRAFT' %}
+              <span class="absolute top-3 right-3 lumina-badge bg-light-warning-container text-light-on-warning-container">Draft</span>
+            {% else %}
+              <span class="absolute top-3 right-3 lumina-badge bg-light-surface text-light-on-surface-muted">Archived</span>
+            {% endif %}
+          </div>
+          <div class="p-gutter-lg flex flex-col gap-3 flex-1">
+            <div>
+              <p class="font-label text-label-sm text-primary-deep">{{ course.category.name }}</p>
+              <h3 class="font-headline text-title-md text-primary-navy mt-0.5">{{ course.title }}</h3>
+              <p class="font-body text-body-sm text-light-on-surface-muted mt-1">{{ course.description|truncatechars:100 }}</p>
+            </div>
+            <div class="mt-auto pt-2 flex items-center justify-between text-mono-sm font-mono text-light-on-surface-muted tabular-nums">
+              <span>{{ course.enrollment_count }} students</span>
+              <span>{{ course.module_count }} modules</span>
+            </div>
+          </div>
+          <footer class="px-gutter-lg pb-gutter-lg grid grid-cols-2 gap-2">
+            <a href="{% url 'instructor:course_detail' course.pk %}" class="lumina-btn-primary py-2 text-label-md">Manage</a>
+            <a href="{% url 'instructor:course_edit' course.pk %}" class="lumina-btn-secondary py-2 text-label-md">Edit</a>
+          </footer>
+        </article>
+      {% endfor %}
+    </div>
+    {% include 'partials/_pagination.html' with page_obj=page_obj query_string=query_string %}
+  {% else %}
+    <div class="animate-enter delay-3">
+      {% url 'instructor:course_create' as create_url %}
+      {% include 'partials/_empty_state.html' with icon='menu_book' title='No Courses Yet' message='Create your first course to start adding modules, lessons, quizzes, and assignments.' cta_url=create_url cta_label='Create Course' %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

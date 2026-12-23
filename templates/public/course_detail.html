@@ -1,0 +1,147 @@
+{% extends 'base_public.html' %}
+{% load static %}
+
+{% block title %}{{ course.title }} — Lumina LMS{% endblock %}
+
+{% block content %}
+<div class="animate-enter">
+  <!-- Course Hero Banner -->
+  <section class="relative overflow-hidden bg-primary-navy text-white py-10 sm:py-14">
+    <div class="hero-ambient absolute -top-20 -right-12 w-80 h-80 rounded-full bg-primary-blue/20 blur-3xl pointer-events-none" aria-hidden="true"></div>
+    <div class="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+      <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="lumina-badge bg-teal-deep text-white">{{ course.category.name }}</span>
+          <span class="lumina-badge bg-white/15 text-white">{{ course.get_level_display }}</span>
+          <span class="lumina-badge bg-white/10 text-white/90 font-mono">{{ course.course_code }}</span>
+        </div>
+        <h1 class="font-display text-display-lg-mobile sm:text-display-lg text-white text-balance">{{ course.title }}</h1>
+        <p class="font-body text-body-lg text-white/80 max-w-prose text-pretty">{{ course.description }}</p>
+        <div class="flex flex-wrap items-center gap-5 pt-1 text-white/85">
+          <span class="inline-flex items-center gap-1.5 font-mono text-mono-sm tabular-nums">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">schedule</span>
+            {{ course.duration_hours }}h
+          </span>
+          <span class="inline-flex items-center gap-1.5 font-mono text-mono-sm tabular-nums">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>
+            {{ lesson_count }} Lesson{{ lesson_count|pluralize }}
+          </span>
+          <span class="inline-flex items-center gap-1.5 font-mono text-mono-sm tabular-nums">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">group</span>
+            {{ enrollment_count }} Enrolled
+          </span>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <div class="bg-light-surface-card text-light-on-surface rounded-lg overflow-hidden border border-light-outline shadow-xl">
+          {% if course.thumbnail_path %}
+            <img src="{{ course.thumbnail_path }}" alt="{{ course.title }}" class="w-full h-48 object-cover">
+          {% else %}
+            <img src="{% static fallback_image %}" alt="{{ course.title }}" class="w-full h-48 object-cover">
+          {% endif %}
+          <div class="p-gutter-lg flex flex-col gap-3">
+            {% if user_enrollment %}
+              <div class="p-3 rounded-md bg-light-success-container text-light-on-success-container flex items-center justify-between gap-2">
+                <span class="font-label text-label-md">Enrolled ({{ user_enrollment.get_status_display }})</span>
+                <span class="font-mono text-mono-sm tabular-nums">{{ user_enrollment.progress_percent }}%</span>
+              </div>
+              <div class="lumina-progress-track">
+                <div class="lumina-progress-fill" data-progress-width="{{ user_enrollment.progress_percent }}"></div>
+              </div>
+              {% if user_enrollment.status != 'DROPPED' %}
+                <a href="{% url 'enrollments:lesson_player' course.slug %}" class="lumina-btn-primary w-full py-3 text-label-lg">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>
+                  <span>Continue Learning</span>
+                </a>
+              {% endif %}
+            {% elif user.is_authenticated and user.role == 'STUDENT' %}
+              <form method="post" action="{% url 'enrollments:enroll' course.slug %}" data-loading-form>
+                {% csrf_token %}
+                <button type="submit" data-loading-text="Enrolling..." class="lumina-btn-primary w-full py-3 text-label-lg">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span>
+                  <span>Enroll Now</span>
+                </button>
+              </form>
+            {% elif user.is_authenticated %}
+              <div class="p-3 rounded-md bg-light-primary-container text-light-on-primary-container font-body text-body-sm text-center">
+                Signed in as <strong>{{ user.get_role_display }}</strong>. Enrollment is reserved for Student accounts.
+              </div>
+            {% else %}
+              <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="lumina-btn-primary w-full py-3 text-label-lg">
+                Sign In to Enroll
+              </a>
+              <p class="font-body text-body-sm text-light-on-surface-muted text-center">
+                New here? <a href="{% url 'accounts:register' %}" class="font-label text-primary-deep hover:underline">Create a Student account</a>.
+              </p>
+            {% endif %}
+            <a href="{% url 'courses:catalog' %}" class="lumina-btn-secondary w-full py-2.5 text-label-md">Back to Catalog</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Curriculum & Instructor -->
+  <section class="max-w-[1440px] mx-auto px-4 sm:px-gutter-lg py-12 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
+    <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
+      <!-- Curriculum Accordion -->
+      <div class="lumina-card p-gutter-lg flex flex-col gap-3" data-reveal>
+        <h2 class="font-headline text-headline-md text-primary-navy mb-2">Course Curriculum</h2>
+
+        {% for module in course.modules.all %}
+          <details class="group rounded-md border border-light-outline p-4 bg-light-surface/50" {% if forloop.first %}open{% endif %}>
+            <summary class="font-headline text-title-md text-primary-navy cursor-pointer list-none flex items-center justify-between gap-3">
+              <span>Module {{ module.order_index }}: {{ module.title }} ({{ module.lessons.all|length }} Lesson{{ module.lessons.all|length|pluralize }})</span>
+              <span class="lumina-chevron material-symbols-outlined text-[20px] text-light-on-surface-muted shrink-0" aria-hidden="true">expand_more</span>
+            </summary>
+            {% if module.description %}
+              <p class="font-body text-body-sm text-light-on-surface-muted mt-2">{{ module.description }}</p>
+            {% endif %}
+            <ul class="mt-3 pt-3 border-t border-light-outline flex flex-col gap-2.5">
+              {% for lesson in module.lessons.all %}
+                <li class="flex items-center justify-between gap-3 font-body text-body-sm text-light-on-surface">
+                  <span class="inline-flex items-center gap-2 min-w-0">
+                    {% if lesson.lesson_type == 'VIDEO_LINK' %}
+                      <span class="material-symbols-outlined text-[18px] text-primary-deep shrink-0" aria-hidden="true">play_circle</span>
+                    {% elif lesson.lesson_type == 'DOCUMENT' %}
+                      <span class="material-symbols-outlined text-[18px] text-teal-deep shrink-0" aria-hidden="true">description</span>
+                    {% else %}
+                      <span class="material-symbols-outlined text-[18px] text-light-on-surface-muted shrink-0" aria-hidden="true">article</span>
+                    {% endif %}
+                    <span class="truncate">{{ module.order_index }}.{{ lesson.order_index }} {{ lesson.title }}</span>
+                  </span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-muted shrink-0 tabular-nums">{{ lesson.duration_minutes }} min</span>
+                </li>
+              {% empty %}
+                <li class="font-body text-body-sm text-light-on-surface-muted">No published lessons in this module yet.</li>
+              {% endfor %}
+            </ul>
+          </details>
+        {% empty %}
+          <p class="font-body text-body-md text-light-on-surface-muted">Curriculum modules have not been published for this course yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Instructor Profile Sidebar -->
+    <aside class="lg:col-span-4 flex flex-col gap-gutter-md" data-reveal>
+      <div class="lumina-card p-gutter-lg flex flex-col gap-4">
+        <h2 class="font-headline text-headline-sm text-primary-navy">Instructor</h2>
+        <div class="flex items-center gap-3">
+          <img src="{% static 'images/stitch/lumina_07_461b1ff33def.png' %}" alt="{{ course.instructor.get_full_name|default:course.instructor.username }}" class="w-14 h-14 rounded-full object-cover">
+          <div>
+            <p class="font-headline text-title-md text-primary-navy">{{ course.instructor.get_full_name|default:course.instructor.username }}</p>
+            <p class="font-body text-body-sm text-light-on-surface-muted">{{ course.instructor.get_role_display }}</p>
+          </div>
+        </div>
+        {% if course.instructor.profile and course.instructor.profile.bio %}
+          <p class="font-body text-body-sm text-light-on-surface-muted text-pretty">{{ course.instructor.profile.bio }}</p>
+        {% else %}
+          <p class="font-body text-body-sm text-light-on-surface-muted text-pretty">Course author on Lumina LMS.</p>
+        {% endif %}
+      </div>
+    </aside>
+  </section>
+</div>
+{% endblock %}

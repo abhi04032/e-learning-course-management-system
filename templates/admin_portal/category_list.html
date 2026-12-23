@@ -1,0 +1,53 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Category Management — Admin Console — Lumina LMS{% endblock %}
+{% block page_heading %}Categories{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-gutter-lg lumina-page-enter">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 animate-enter delay-1">
+    <div>
+      <h2 class="font-display text-headline-lg text-primary-navy">Course Categories</h2>
+      <p class="font-body text-body-md text-light-on-surface-muted">Organize the catalog. Categories with linked courses cannot be deleted.</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      <form method="get" class="relative flex items-center w-60">
+        <span class="material-symbols-outlined text-[18px] text-light-on-surface-muted absolute left-3 pointer-events-none">search</span>
+        <input type="search" name="q" value="{{ search_query }}" placeholder="Search categories..." class="lumina-input pl-9">
+      </form>
+      <a href="{% url 'admin_portal:category_create' %}" class="lumina-btn-primary px-4 py-2.5 text-label-md">New Category</a>
+    </div>
+  </div>
+
+  {% if page_obj.object_list %}
+    <div class="lumina-card overflow-hidden animate-enter delay-2">
+      <div class="overflow-x-auto">
+        <table class="lumina-table">
+          <thead><tr><th>Name</th><th>Slug</th><th>Courses</th><th>Status</th><th class="text-right">Action</th></tr></thead>
+          <tbody>
+            {% for cat in page_obj.object_list %}
+              <tr class="instructor-row-hover">
+                <td class="font-label text-label-md text-primary-navy">{{ cat.name }}</td>
+                <td class="font-mono text-mono-sm text-light-on-surface-muted">{{ cat.slug }}</td>
+                <td class="font-mono text-mono-sm tabular-nums">{{ cat.course_count }}</td>
+                <td>{% if cat.is_active %}<span class="lumina-badge bg-light-success-container text-light-on-success-container">Active</span>{% else %}<span class="lumina-badge bg-light-surface text-light-on-surface-muted">Hidden</span>{% endif %}</td>
+                <td class="text-right whitespace-nowrap">
+                  <a href="{% url 'admin_portal:category_edit' cat.pk %}" class="lumina-btn-secondary px-3 py-1.5 text-label-sm">Edit</a>
+                  <form method="post" action="{% url 'admin_portal:category_delete' cat.pk %}" class="inline ml-1">
+                    {% csrf_token %}
+                    <button type="submit" class="px-3 py-1.5 rounded border border-red-200 text-light-error text-label-sm hover:bg-light-error-container">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% include 'partials/_pagination.html' with page_obj=page_obj query_string=query_string %}
+  {% else %}
+    {% url 'admin_portal:category_create' as cat_url %}
+    {% include 'partials/_empty_state.html' with icon='category' title='No Categories Yet' message='Create your first subject category to organize LMS courses.' cta_url=cat_url cta_label='New Category' %}
+  {% endif %}
+</div>
+{% endblock %}

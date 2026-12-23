@@ -1,0 +1,182 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}{% if current_lesson %}{{ current_lesson.title }} — {% endif %}{{ course.title }} — Lumina LMS{% endblock %}
+{% block page_heading %}{{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-gutter-lg lumina-page-enter">
+  <!-- Course Progress Header -->
+  <section class="lumina-card p-gutter-lg flex flex-col gap-3 animate-enter delay-1">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <a href="{% url 'enrollments:my_courses' %}" class="inline-flex items-center gap-1 font-label text-label-sm text-primary-deep hover:text-primary-navy transition-colors">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+          <span>My Courses</span>
+        </a>
+        <span class="text-light-outline">/</span>
+        <span class="font-mono text-mono-sm text-primary-deep">{{ course.course_code }}</span>
+        {% if enrollment.status == 'COMPLETED' %}
+          <span class="lumina-badge bg-light-success-container text-light-on-success-container">Completed</span>
+        {% else %}
+          <span class="lumina-badge bg-light-primary-container text-light-on-primary-container">{{ enrollment.get_status_display }}</span>
+        {% endif %}
+      </div>
+      <span class="font-mono text-mono-sm text-primary-navy tabular-nums">
+        {{ completed_lesson_count }} / {{ total_lesson_count }} lessons &middot; {{ enrollment.progress_percent }}%
+      </span>
+    </div>
+    <div class="lumina-progress-track">
+      <div class="lumina-progress-fill" data-progress-width="{{ enrollment.progress_percent }}"></div>
+    </div>
+  </section>
+
+  {% if current_lesson %}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+      <!-- Main Lesson Viewer -->
+      <article class="lg:col-span-8 lumina-card p-gutter-lg sm:p-gutter-xl flex flex-col gap-gutter-md animate-enter delay-2 {% if current_is_completed %}lumina-complete-pulse{% endif %}">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-gutter-md border-b border-light-outline">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="lumina-badge bg-light-primary-container text-light-on-primary-container">
+              Module {{ current_lesson.module.order_index }} &middot; Lesson {{ current_lesson.order_index }}
+            </span>
+            <span class="lumina-badge bg-light-surface text-light-on-surface-muted border border-light-outline">
+              {{ current_lesson.get_lesson_type_display }}
+            </span>
+            <span class="font-mono text-mono-sm text-light-on-surface-muted tabular-nums">
+              {{ current_lesson.duration_minutes }} min
+            </span>
+          </div>
+
+          {% if current_is_completed %}
+            <span class="lumina-badge bg-light-success-container text-light-on-success-container">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">check_circle</span>
+              <span>Completed</span>
+            </span>
+          {% else %}
+            <span class="lumina-badge bg-light-warning-container text-light-on-warning-container">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">radio_button_unchecked</span>
+              <span>Incomplete</span>
+            </span>
+          {% endif %}
+        </div>
+
+        <h2 class="font-display text-headline-lg text-primary-navy">{{ current_lesson.title }}</h2>
+
+        {% if current_lesson.video_url %}
+          <div class="p-gutter-lg rounded-md bg-primary-navy text-white flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <span class="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px] text-accent-teal" aria-hidden="true">play_circle</span>
+              </span>
+              <div>
+                <p class="font-label text-label-md text-white">External Video Lesson</p>
+                <p class="font-body text-body-sm text-white/75 truncate max-w-sm">{{ current_lesson.video_url }}</p>
+              </div>
+            </div>
+            <a href="{{ current_lesson.video_url }}" target="_blank" rel="noopener noreferrer" class="lumina-btn-primary px-4 py-2 text-label-md">
+              <span>Watch Video</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+            </a>
+          </div>
+        {% endif %}
+
+        {% if current_lesson.content %}
+          <div class="font-body text-body-lg text-light-on-surface leading-relaxed whitespace-pre-line">
+            {{ current_lesson.content }}
+          </div>
+        {% endif %}
+
+        {% if current_lesson.attachment_path %}
+          <div class="p-4 rounded-md bg-light-surface border border-light-outline flex items-center gap-3">
+            <span class="w-10 h-10 rounded-md bg-light-success-container text-teal-deep flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">description</span>
+            </span>
+            <div class="min-w-0">
+              <p class="font-label text-label-md text-primary-navy">Attached Resource</p>
+              <p class="font-mono text-mono-sm text-light-on-surface-muted truncate">{{ current_lesson.attachment_path }}</p>
+            </div>
+          </div>
+        {% endif %}
+
+        <!-- Actions: Mark Complete + Previous / Next -->
+        <div class="pt-gutter-md mt-2 border-t border-light-outline flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            {% if prev_lesson %}
+              <a href="{% url 'enrollments:lesson_player_lesson' course.slug prev_lesson.pk %}" class="lumina-btn-secondary px-4 py-2.5 text-label-md">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+                <span>Previous</span>
+              </a>
+            {% endif %}
+            {% if next_lesson %}
+              <a href="{% url 'enrollments:lesson_player_lesson' course.slug next_lesson.pk %}" class="lumina-btn-secondary px-4 py-2.5 text-label-md">
+                <span>Next</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+              </a>
+            {% endif %}
+          </div>
+
+          <form method="post" action="{% url 'enrollments:toggle_lesson' current_lesson.pk %}" data-loading-form>
+            {% csrf_token %}
+            {% if current_is_completed %}
+              <input type="hidden" name="action" value="incomplete">
+              <button type="submit" data-loading-text="Updating..." class="lumina-btn-secondary px-5 py-2.5 text-label-md">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">undo</span>
+                <span>Mark as Incomplete</span>
+              </button>
+            {% else %}
+              <input type="hidden" name="action" value="complete">
+              <button type="submit" data-loading-text="Saving..." class="lumina-btn-primary px-5 py-2.5 text-label-md">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+                <span>Mark as Complete</span>
+              </button>
+            {% endif %}
+          </form>
+        </div>
+      </article>
+
+      <!-- Curriculum Sidebar -->
+      <aside class="lg:col-span-4 lumina-card p-gutter-md flex flex-col gap-3 lg:sticky lg:top-20 animate-enter delay-3">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="font-headline text-title-md text-primary-navy">Course Content</h3>
+          <span class="font-mono text-mono-sm text-light-on-surface-muted">{{ modules|length }} module{{ modules|length|pluralize }}</span>
+        </div>
+
+        {% for module in modules %}
+          <details class="group rounded-md border border-light-outline bg-light-surface/60 overflow-hidden" {% if current_lesson.module_id == module.pk %}open{% endif %}>
+            <summary class="px-3.5 py-3 cursor-pointer list-none flex items-center justify-between gap-2 hover:bg-light-surface transition-colors">
+              <div class="min-w-0">
+                <p class="font-label text-label-md text-primary-navy truncate">M{{ module.order_index }}: {{ module.title }}</p>
+                <p class="font-mono text-[11px] text-light-on-surface-muted">{{ module.completed_count }}/{{ module.ordered_lessons|length }} completed</p>
+              </div>
+              <span class="lumina-chevron material-symbols-outlined text-[18px] text-light-on-surface-muted shrink-0" aria-hidden="true">expand_more</span>
+            </summary>
+            <ul class="border-t border-light-outline flex flex-col">
+              {% for lesson in module.ordered_lessons %}
+                <li>
+                  <a href="{% url 'enrollments:lesson_player_lesson' course.slug lesson.pk %}"
+                     class="px-3.5 py-2.5 flex items-center justify-between gap-2 text-body-sm transition-colors {% if lesson.pk == current_lesson.pk %}bg-light-primary-container text-primary-deep font-semibold{% else %}hover:bg-white text-light-on-surface{% endif %}">
+                    <span class="inline-flex items-center gap-2 min-w-0">
+                      {% if lesson.pk in completed_ids %}
+                        <span class="material-symbols-outlined text-[18px] text-teal-deep shrink-0" aria-hidden="true">check_circle</span>
+                      {% elif lesson.pk == current_lesson.pk %}
+                        <span class="material-symbols-outlined text-[18px] text-primary-deep shrink-0" aria-hidden="true">play_circle</span>
+                      {% else %}
+                        <span class="material-symbols-outlined text-[18px] text-light-on-surface-muted shrink-0" aria-hidden="true">radio_button_unchecked</span>
+                      {% endif %}
+                      <span class="truncate">{{ module.order_index }}.{{ lesson.order_index }} {{ lesson.title }}</span>
+                    </span>
+                    <span class="font-mono text-[11px] text-light-on-surface-muted shrink-0 tabular-nums">{{ lesson.duration_minutes }}m</span>
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          </details>
+        {% endfor %}
+      </aside>
+    </div>
+  {% else %}
+    {% url 'enrollments:my_courses' as my_courses_url %}
+    {% include 'partials/_empty_state.html' with icon='menu_book' title='No Published Lessons Yet' message='You are enrolled in this course, but its instructor has not published any lessons yet. Check back soon!' cta_url=my_courses_url cta_label='Back to My Courses' %}
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Course Oversight — Admin Console — Lumina LMS{% endblock %}
+{% block page_heading %}Course Oversight{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-gutter-lg lumina-page-enter">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 animate-enter delay-1">
+    <div>
+      <h2 class="font-display text-headline-lg text-primary-navy">All Platform Courses</h2>
+      <p class="font-body text-body-md text-light-on-surface-muted">Review ownership, modules, enrollments, and publish status across all instructors.</p>
+    </div>
+    <span class="font-mono text-mono-sm text-light-on-surface-muted tabular-nums">{{ total_results }} course{{ total_results|pluralize }}</span>
+  </div>
+
+  <form method="get" class="lumina-card p-gutter-md grid grid-cols-1 sm:grid-cols-4 gap-3 animate-enter delay-2">
+    <input type="search" name="q" value="{{ search_query }}" placeholder="Search code, title, instructor..." class="lumina-input sm:col-span-2">
+    <select name="category" class="lumina-input">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+        <option value="{{ cat.pk }}" {% if cat_filter == cat.pk|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+    <div class="flex gap-2">
+      <select name="status" class="lumina-input flex-1">
+        <option value="">All Status</option>
+        <option value="PUBLISHED" {% if status_filter == 'PUBLISHED' %}selected{% endif %}>Published</option>
+        <option value="DRAFT" {% if status_filter == 'DRAFT' %}selected{% endif %}>Draft</option>
+        <option value="ARCHIVED" {% if status_filter == 'ARCHIVED' %}selected{% endif %}>Archived</option>
+      </select>
+      <button type="submit" class="lumina-btn-primary px-4 text-label-md">Filter</button>
+    </div>
+  </form>
+
+  {% if page_obj.object_list %}
+    <div class="lumina-card overflow-hidden animate-enter delay-3">
+      <div class="overflow-x-auto">
+        <table class="lumina-table">
+          <thead><tr><th>Course</th><th>Instructor</th><th>Category</th><th>Enrolled</th><th>Status</th><th class="text-right">Action</th></tr></thead>
+          <tbody>
+            {% for c in page_obj.object_list %}
+              <tr class="instructor-row-hover">
+                <td>
+                  <span class="font-mono text-[12px] text-primary-deep">{{ c.course_code }}</span>
+                  <p class="font-label text-label-md text-primary-navy">{{ c.title }}</p>
+                </td>
+                <td class="font-body text-body-sm text-light-on-surface">{{ c.instructor.get_full_name|default:c.instructor.username }}</td>
+                <td class="font-body text-body-sm text-light-on-surface-muted">{{ c.category.name }}</td>
+                <td class="font-mono text-mono-sm tabular-nums">{{ c.enrollment_count }}</td>
+                <td>{% if c.status == 'PUBLISHED' %}<span class="lumina-badge bg-light-success-container text-light-on-success-container">Published</span>{% elif c.status == 'DRAFT' %}<span class="lumina-badge bg-light-warning-container text-light-on-warning-container">Draft</span>{% else %}<span class="lumina-badge bg-light-surface text-light-on-surface-muted">Archived</span>{% endif %}</td>
+                <td class="text-right"><a href="{% url 'admin_portal:course_detail' c.pk %}" class="lumina-btn-secondary px-3 py-1.5 text-label-sm">Inspect</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% include 'partials/_pagination.html' with page_obj=page_obj query_string=query_string %}
+  {% else %}
+    {% url 'admin_portal:course_list' as c_url %}
+    {% include 'partials/_empty_state.html' with icon='menu_book' title='No Courses Found' message='No courses match your current search or filter criteria.' cta_url=c_url cta_label='Clear Filters' %}
+  {% endif %}
+</div>
+{% endblock %}

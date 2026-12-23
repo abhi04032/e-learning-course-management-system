@@ -1,0 +1,33 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}{{ role_title }} — Lumina LMS{% endblock %}
+{% block page_heading %}{{ role_title }}{% endblock %}
+
+{% block content %}
+<section class="auth-hero-mesh relative overflow-hidden rounded-lg p-gutter-xl text-white shadow-md animate-enter delay-1">
+  <div class="hero-ambient absolute -top-16 -right-10 w-64 h-64 rounded-full bg-accent-teal/25 blur-3xl pointer-events-none" aria-hidden="true"></div>
+  <div class="relative z-10 flex flex-col gap-3 max-w-2xl">
+    <span class="inline-flex w-fit items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 font-label text-label-sm">
+      {{ role_badge }}
+    </span>
+    <h2 class="font-display text-display-lg-mobile sm:text-display-lg text-white">
+      Welcome back, {{ user.get_full_name|default:user.username }}!
+    </h2>
+    <p class="font-body text-body-lg text-white/80">{{ stage_note }}</p>
+    <div class="flex flex-wrap items-center gap-3 pt-2">
+      <a href="{% url 'accounts:profile' %}" class="lumina-btn-primary px-5 py-2.5 text-label-md">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+        <span>View My Profile</span>
+      </a>
+      <a href="{% url 'courses:catalog' %}" class="px-5 py-2.5 rounded-md bg-white/10 border border-white/20 text-white font-label text-label-md hover:bg-white/15 transition-colors">
+        Browse Courses
+      </a>
+      {% if user.role == 'ADMIN' and user.is_staff %}
+      <a href="{% url 'admin:index' %}" class="px-5 py-2.5 rounded-md bg-white/10 border border-white/20 text-white font-label text-label-md hover:bg-white/15 transition-colors">
+        Open Django Admin
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
